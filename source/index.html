@@ -501,6 +501,45 @@ function saveDocument() {
 }
 let legacyAnswers = {};
 let sourceUsesAnswerFile = false;
+let feedbackVersion = 0;
+let feedbackWrite = null;
+function feedbackEntry({type,targetId,text,range}) {
+  return {type,targetId,...(range && {quote:range.text,range:{start:range.start,end:range.end}}),text};
+}
+async function saveReviewComments(comments,apply) {
+  if (feedbackWrite) return false;
+  const document = source;
+  if (sourceUsesAnswerFile) {
+    const feedback = comments.filter(comment => Object.hasOwn(feedbackTypes,comment.type))
+      .map(comment => ({...feedbackEntry(comment),resolved:!!comment.resolved}));
+    feedbackWrite = fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({documentId:document.documentId,revision:document.revision,feedbackVersion,feedback})})
+      .then(async response => ({response,saved:response.ok ? await response.json() : null}));
+    try {
+      const {response,saved} = await feedbackWrite;
+      if (response.ok) {
+        if (source !== document) return false;
+        feedbackVersion = saved.feedbackVersion;
+      } else if (![404,405,501].includes(response.status)) {
+        if (source === document && response.status === 409) {
+          $('feedback').textContent = '指摘を保存できませんでした。文書や指摘が更新されています。再読み込みしてからやり直してください。';
+          return false;
+        }
+        throw new Error(String(response.status));
+      }
+    } catch {
+      if (source === document) $('feedback').textContent = '指摘を保存できませんでした。サーバーを確認してやり直してください。';
+      return false;
+    } finally {
+      feedbackWrite = null;
+    }
+  }
+  if (source !== document) return false;
+  apply();
+  $('feedback').textContent = '';
+  saveDocument();
+  return true;
+}
 function loadReviewState() {
   let saved;
   try {
@@ -2314,7 +2353,7 @@ function reviewEditor(comment,message,edit) {
     event.preventDefault();
     closeEditor();
   };
-  form.onsubmit = event => {
+  form.onsubmit = async event => {
     event.preventDefault();
     const text = input.value.trim();
     if (!text) {
@@ -2322,9 +2361,9 @@ function reviewEditor(comment,message,edit) {
       input.reportValidity();
       return;
     }
-    comment.text = text;
+    if (!await saveReviewComments(state.comments.map(entry => entry === comment ? {...entry,text} : entry),
+      () => { comment.text = text; })) return;
     message.textContent = text;
-    saveDocument();
     closeEditor();
   };
   const buttons = node("div","","row");
@@ -2381,25 +2420,26 @@ function renderReviewCard(comment) {
   for (const [type,details] of Object.entries(feedbackTypes)) {
     classify.append(new Option(details.name,type,false,comment.type === type));
   }
-  classify.onchange = () => {
-    comment.type = classify.value;
-    saveDocument();
+  classify.onchange = async () => {
+    const type = classify.value;
+    if (!await saveReviewComments(state.comments.map(entry => entry === comment ? {...entry,type} : entry),
+      () => { comment.type = type; })) classify.value = comment.type ?? '';
   };
   const toggle = comment.resolved ? reviewAction('再開する','reviewReopenIcon') : reviewAction('解決にする','reviewResolveIcon');
-  toggle.onclick = () => {
-    comment.resolved = !comment.resolved;
+  toggle.onclick = async () => {
+    const resolved = !comment.resolved;
+    if (!await saveReviewComments(state.comments.map(entry => entry === comment ? {...entry,resolved} : entry),
+      () => { comment.resolved = resolved; })) return;
     repaintSection(comment.targetId);
-    saveDocument();
     renderReview();
   };
   const edit = reviewAction('編集','reviewEditIcon');
   const remove = reviewAction('削除','reviewDeleteIcon');
-  remove.onclick = () => {
+  remove.onclick = async () => {
     if (!window.confirm('この指摘を削除しますか？')) return;
-    state.comments = state.comments.filter(entry => entry !== comment);
+    const comments = state.comments.filter(entry => entry !== comment);
+    if (!await saveReviewComments(comments,() => { state.comments = comments; })) return;
     repaintSection(comment.targetId);
-    $('feedback').textContent = '';
-    saveDocument();
     renderReview();
   };
   const actions = node('div','','row annotation-controls');
@@ -3119,17 +3159,18 @@ $('tools').onclick = event => {
   $('feedback').textContent = '';
   saveDocument();
 };
-$('commentForm').onsubmit = event => {
+$('commentForm').onsubmit = async event => {
   event.preventDefault();
   const text = $('comment').value.trim();
   if (!text) return;
-  state.comments.push({type:$('commentForm').elements.feedbackType.value,targetId:target,text,resolved:false,...(selection && {range:{...selection}})});
-  $('comment').value = '';
-  selection = null;
-  window.getSelection().removeAllRanges();
-  repaintSection(target);
-  $('feedback').textContent = '';
-  saveDocument();
+  const comment = {type:$('commentForm').elements.feedbackType.value,targetId:target,text,resolved:false,...(selection && {range:{...selection}})};
+  if (!await saveReviewComments([...state.comments,comment],() => { state.comments.push(comment); })) return;
+  if (target === comment.targetId && $('comment').value.trim() === text) {
+    $('comment').value = '';
+    selection = null;
+    window.getSelection().removeAllRanges();
+  }
+  repaintSection(comment.targetId);
   renderReview();
 };
 function rememberPaneVisibility(key, show) {
@@ -3447,21 +3488,40 @@ async function loadSource(filename,read,defaultFile = false) {
   const request = ++loadRequest;
   try {
     const data = readSource(await read());
+    if (feedbackWrite) await feedbackWrite.catch(() => {});
     let answers = {};
+    let feedback;
+    let version = 0;
     const useAnswerFile = defaultFile && location.protocol.startsWith("http");
     if (useAnswerFile) {
       const response = await fetch("answers-v" + data.revision + ".json",{cache:"no-store"});
       if (response.ok) {
         const saved = await response.json();
-        if (saved.documentId === data.documentId && saved.revision === data.revision &&
-            saved.answers && typeof saved.answers === "object" && !Array.isArray(saved.answers)) answers = saved.answers;
+        if (saved.documentId === data.documentId && saved.revision === data.revision) {
+          if (saved.answers && typeof saved.answers === "object" && !Array.isArray(saved.answers)) answers = saved.answers;
+          if (Array.isArray(saved.feedback)) {
+            feedback = saved.feedback;
+            version = saved.feedbackVersion ?? 0;
+          }
+        }
       } else if (response.status !== 404) throw new Error("回答ファイルを読み込めません。");
     }
     if (request !== loadRequest) return;
     sourceUsesAnswerFile = useAnswerFile;
+    feedbackVersion = version;
     openSource(data,filename);
     Object.assign(state.answers,answers);
     for (const id of Object.keys(answers)) delete legacyAnswers[id];
+    if (feedback !== undefined) {
+      state.comments = state.comments.filter(comment => !Object.hasOwn(feedbackTypes,comment.type));
+      for (const {type,targetId,text,resolved,quote,range} of feedback) {
+        state.comments.push({type,targetId,text,resolved,...(range && {range:{...range,text:quote}})});
+      }
+      saveDocument();
+    } else if (useAnswerFile && state.comments.some(comment => Object.hasOwn(feedbackTypes,comment.type))) {
+      await saveReviewComments(state.comments,() => {});
+      if (request !== loadRequest) return;
+    }
     renderPage();
     if ($("sourceDialog").open) $("sourceDialog").close();
   } catch (error) {
@@ -3484,9 +3544,7 @@ function loadSample() {
 function json() {
   const feedback = state.comments
     .filter(comment => feedbackTypes[comment.type] && !comment.resolved)
-    .map(({type,targetId,text,range}) => ({
-      type,targetId,...(range && {quote:range.text,range:{start:range.start,end:range.end}}),text
-    }));
+    .map(feedbackEntry);
   return JSON.stringify({documentId:source.documentId,revision:source.revision,feedback,answers:state.answers},null,2);
 }
 $('exportBtn').onclick = () => {
