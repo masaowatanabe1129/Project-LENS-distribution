@@ -1,7 +1,29 @@
 {
   "documentId": "DEV-TUI-FOLDER-TABS",
-  "revision": 1,
+  "revision": 2,
   "sheets": [
+    {
+      "id": "revision-history",
+      "title": "更新履歴",
+      "sections": [
+        {
+          "id": "HIST-001",
+          "title": "版ごとの更新履歴",
+          "body": "| 版数 | 更新日 | 更新内容 |\n| --- | --- | --- |\n| 第2版 | 2026-12-15 | 更新履歴と、ファイルの確認範囲が分かる処理一覧を追加。 |\n| 第1版 | — | フォルダーをタブで切り替える機能の開発結果を作成。 |"
+        }
+      ]
+    },
+    {
+      "id": "process-list",
+      "title": "処理一覧",
+      "sections": [
+        {
+          "id": "PROCESS-LIST-001",
+          "title": "変更ファイルの処理一覧",
+          "body": "| No | 修正ファイル名 | 処理概要 |\n| --- | --- | --- |\n| 1 | `explorer.py` | 【ファイル未確認】サンプルの記載では、メインとミニのフォルダー表示をタブ化し、開いているフォルダーと戻る・進む履歴をタブごとに保持するようにした。 |"
+        }
+      ]
+    },
     {
       "id": "file-explorer-py",
       "title": "explorer.py",
