@@ -1,0 +1,17 @@
+{
+  "theme": "light",
+  "size": 11,
+  "bodyLineHeight": 1.8,
+  "outlineLineHeight": 1.5,
+  "reviewLineHeight": 1.5,
+  "paneWidths": {
+    "outline": 190,
+    "review": 320
+  },
+  "paneVisibility": {
+    "outline": true,
+    "review": true
+  },
+  "showResolved": false,
+  "twoRowTabs": false
+}

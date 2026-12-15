@@ -1,0 +1,213 @@
+{
+  "documentId": "EQUIPMENT-LOAN",
+  "revision": 2,
+  "sheets": [
+    {
+      "id": "revision-history",
+      "title": "更新履歴",
+      "sections": [
+        {
+          "id": "HIST-001",
+          "title": "版ごとの更新履歴",
+          "body": "| 版数 | 更新日 | 更新内容 |\n| --- | --- | --- |\n| 第2版 | 2026-12-12 | AI対話の質問に重要度を追加。 |\n| 第1版 | 2026-12-12 | 備品貸出と返却の設計を作成。 |"
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "title": "概要",
+      "sections": [
+        {
+          "id": "OV-001",
+          "title": "備品貸出の対象範囲",
+          "body": "社内の備品を1台ずつ貸し出し、返却を記録する。貸出中の備品はほかの利用者に貸し出さない。\n\n| 役割 | 貸出状況の確認 | 貸出・返却の登録 |\n| --- | --- | --- |\n| 利用者 | 閲覧可 | — |\n| 備品管理担当者 | 閲覧可 | 登録可 |"
+        }
+      ]
+    },
+    {
+      "id": "uml",
+      "title": "設計図",
+      "sections": [
+        {
+          "id": "DIAG-001",
+          "title": "状態遷移図 ／ 備品の貸出状態",
+          "body": "```mermaid\nstateDiagram-v2\n  state \"貸出可能\" as Available\n  state \"貸出中\" as OnLoan\n  [*] --> Available\n  Available --> OnLoan : 貸出を確定\n  OnLoan --> Available : 返却を確定\n```"
+        }
+      ]
+    },
+    {
+      "id": "screen-layout",
+      "title": "画面レイアウト",
+      "sections": [
+        {
+          "id": "LAYOUT-001",
+          "title": "備品貸出画面",
+          "body": "```wireframe\n{\n  \"title\": \"備品貸出\",\n  \"titleNumber\": 1,\n  \"definitionSectionId\": \"FIELD-001\",\n  \"rows\": [\n    [\n      {\n        \"label\": \"備品番号\",\n        \"type\": \"text\",\n        \"value\": \"EQ-014\",\n        \"required\": true,\n        \"number\": 2\n      },\n      {\n        \"label\": \"利用者ID\",\n        \"type\": \"text\",\n        \"value\": \"U-023\",\n        \"required\": true,\n        \"number\": 3\n      }\n    ]\n  ],\n  \"actions\": [\n    {\n      \"label\": \"貸出を登録\",\n      \"number\": 4,\n      \"primary\": true\n    }\n  ]\n}\n```"
+        }
+      ]
+    },
+    {
+      "id": "screen-field-definitions",
+      "title": "画面項目定義",
+      "sections": [
+        {
+          "id": "FIELD-001",
+          "title": "備品貸出画面の項目",
+          "body": "| 項番 | 項目名 | 種別 | 初期値 | 必須 | 桁数・形式 | 表示・活性制御 | 参照元・反映先 |\n| ---: | --- | --- | --- | --- | --- | --- | --- |\n| 1 | 備品貸出 | ラベル | 備品貸出 | — | — | 常に表示 | 固定文言 |\n| 2 | 備品番号 | 入力欄 | 空欄 | 必須 | 最大16文字 | 管理担当者が入力可 | `equipment.asset_code` |\n| 3 | 利用者ID | 入力欄 | 空欄 | 必須 | 最大16文字 | 管理担当者が入力可 | 貸出先の利用者ID |\n| 4 | 貸出を登録 | ボタン | 有効 | — | — | 管理担当者に表示し、送信中は無効 | 貸出登録イベント |"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "title": "イベント",
+      "sections": [
+        {
+          "id": "EVT-001",
+          "title": "「貸出を登録」を押す",
+          "body": "発生条件\n備品管理担当者が貸出画面で登録ボタンを押したとき。\n\n処理概要\n入力を検証し、貸出可能な備品の状態と貸出記録を更新する。",
+          "actionIds": [
+            "ACT-001"
+          ],
+          "screenItem": {
+            "sectionId": "FIELD-001",
+            "number": 4
+          }
+        },
+        {
+          "id": "EVT-002",
+          "title": "返却を確定する",
+          "body": "発生条件\n備品管理担当者が貸出中の記録を選び、返却を確定したとき。\n\n処理概要\n貸出記録を閉じ、備品を貸出可能に戻す。",
+          "actionIds": [
+            "ACT-002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "actions",
+      "title": "アクション",
+      "sections": [
+        {
+          "id": "ACT-001",
+          "title": "備品を貸し出す",
+          "body": "1. 備品番号と利用者IDを検証する。\n  1.1 不備があれば入力内容を保持し、該当欄にエラーを表示して中止する。\n2. 貸出可能な備品の状態を、同じトランザクション内で貸出中に更新する。\n  2.1 更新件数が0件なら、貸出状況の再確認を案内して処理を終了する。\n3. 貸出記録を登録してコミットする。\n  3.1 保存結果が不明な場合は、同じ登録を再実行する前に運用手順で照会する。",
+          "eventLinkStep": "1",
+          "relatedSections": [
+            {
+              "step": "1",
+              "sectionId": "VAL-001"
+            },
+            {
+              "step": "2",
+              "sectionId": "SQL-001"
+            }
+          ],
+          "relatedTableRows": [
+            {
+              "step": "3.1",
+              "sectionId": "OPS-001",
+              "rowId": "check-save"
+            }
+          ]
+        },
+        {
+          "id": "ACT-002",
+          "title": "備品の返却を記録する",
+          "body": "1. 選択した貸出記録が返却前か確認する。\n  1.1 すでに返却済みなら、記録を再表示して処理を終了する。\n2. 同一トランザクションで返却日時を記録し、備品を貸出可能に戻す。",
+          "eventLinkStep": "1"
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "title": "SQL",
+      "sections": [
+        {
+          "id": "SQL-001",
+          "title": "貸出可能な備品を貸出中にする",
+          "body": "状態の照合と更新を同じ文で行う。1件更新したときだけ、同一トランザクションで貸出記録を登録する。\n\n```sql\nUPDATE equipment\nSET status = 'on_loan'\nWHERE asset_code = :asset_code\n  AND status = 'available';\n```"
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "title": "データベース",
+      "sections": [
+        {
+          "id": "DB-001",
+          "title": "備品テーブル",
+          "body": "| 項目 | 型 | 主キー | 用途 |\n| --- | --- | --- | --- |\n| `asset_code` | VARCHAR(16) | ○ | 備品番号 |\n| `status` | VARCHAR(16) | — | 貸出可能または貸出中 |",
+          "databaseTable": "equipment"
+        },
+        {
+          "id": "DB-002",
+          "title": "貸出記録テーブル",
+          "body": "| 項目 | 型 | 主キー | 外部キー | 用途 |\n| --- | --- | --- | --- | --- |\n| `loan_id` | BIGINT | ○ | — | 貸出記録ID |\n| `asset_code` | VARCHAR(16) | — | `equipment.asset_code` | 貸し出した備品番号 |\n| `borrower_id` | VARCHAR(16) | — | — | 利用者ID |\n| `loaned_at` | TIMESTAMP | — | — | 貸出日時 |\n| `returned_at` | TIMESTAMP | — | — | 返却日時。貸出中はNULL |",
+          "databaseTable": "equipment_loans"
+        }
+      ]
+    },
+    {
+      "id": "validator",
+      "title": "バリデーター",
+      "sections": [
+        {
+          "id": "VAL-001",
+          "title": "貸出登録時の入力チェック",
+          "body": "| 対象項目 | チェック条件 | エラー時の案内 |\n| --- | --- | --- |\n| 備品番号 | 必須、最大16文字 | 備品番号を16文字以内で入力してください。 |\n| 利用者ID | 必須、最大16文字 | 利用者IDを16文字以内で入力してください。 |"
+        }
+      ]
+    },
+    {
+      "id": "maintenance",
+      "title": "メンテナンス",
+      "sections": [
+        {
+          "id": "OPS-001",
+          "title": "貸出機能の運用手順",
+          "body": "| 作業項目 | 実施タイミング | 対応手順 |\n| --- | --- | --- |\n| 貸出の保存結果を照会 | 保存結果が不明なとき | 備品番号で状態と貸出記録を照合する。記録が確認できた場合は利用者に登録済みと案内する。 |\n| 貸出状況の日常点検 | 営業日の開始時 | 貸出中の備品と未返却の貸出記録の対応を確認する。 |",
+          "tableRowIds": {
+            "check-save": "貸出の保存結果を照会"
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-issues",
+      "title": "未決・決定事項",
+      "sections": [
+        {
+          "id": "OPEN-001",
+          "title": "備品貸出の未決・決定事項",
+          "body": "| 未決事項 | 確認したいこと | 影響する設計 | 決定日 | 決定内容 |\n| --- | --- | --- | --- | --- |\n| 貸出期限 | 全備品で共通期限を設けるか | 画面項目、貸出記録、点検手順 | | |"
+        }
+      ]
+    }
+  ],
+  "dialogue": {
+    "sections": [
+      {
+        "id": "Q-001",
+        "title": "貸出期限を設定しますか？",
+        "body": "期限を導入する場合は、期限の管理単位を選んでください。",
+        "answerType": "single",
+        "importance": "high",
+        "category": "運用ルール",
+        "options": [
+          [
+            "none",
+            "期限なし"
+          ],
+          [
+            "common",
+            "全備品で共通"
+          ],
+          [
+            "per_item",
+            "備品ごとに指定"
+          ]
+        ]
+      }
+    ]
+  }
+}

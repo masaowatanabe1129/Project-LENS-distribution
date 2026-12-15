@@ -1,0 +1,3543 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LENS Workspace</title>
+<style>
+:root{color-scheme:light;--bg:#f1f4f8;--paper:#fff;--ink:#17283a;--muted:#52657a;--line:#dbe3ec;--accent:#13645a;--soft:#e5f4ee;--size:11px;--review-red:#be1746;--review-background:#ffe38b;font-family:"BIZ UDPGothic","Yu Gothic UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}body[data-theme="dark"]{color-scheme:dark;--bg:#17212e;--paper:#202d3b;--ink:#eef4fa;--muted:#b5c4d3;--line:#3a4b5e;--accent:#9ce7ce;--soft:#263f3d;--review-red:#ff9cb5;--review-background:#463a18}
+button,textarea,select,input{font:inherit}button{cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:8px 12px}button:hover{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.55;cursor:default}button.primary{background:var(--primary,#13645a);border-color:var(--primary,#13645a);color:white}button[aria-selected=true]{background:var(--soft);color:var(--accent);font-weight:700}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{height:48px;background:var(--header,#122638);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px}.logo{display:grid;place-items:center;background:#b9ebd5;color:#12372c;border-radius:9px;width:32px;height:32px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar{padding:12px 24px;border-bottom:1px solid var(--line);background:var(--paper);justify-content:space-between}.id{font-family:Consolas,monospace;color:var(--muted);font-size:12px}.layout{display:grid;min-height:0;grid-template-rows:minmax(0,1fr)}nav,aside{padding:20px 16px;background:var(--paper)}nav{border-right:1px solid var(--line)}aside{border-left:1px solid var(--line)}nav a{display:block;padding:9px 7px;color:var(--ink);text-decoration:none;border-radius:6px}nav a:hover{background:var(--soft)}main{min-width:0;padding:28px clamp(16px,3vw,44px);font-size:var(--size)}h1{margin:4px 0 12px;font-size:2em;letter-spacing:-.03em}h2{font-size:1.22em;margin:0}h3{margin:0 0 10px;font-size:14px}.muted,small{color:var(--muted)}p{line-height:1.75}.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;scroll-margin-top:12px}.card-head{justify-content:space-between}.annotation{padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow-wrap:anywhere}.annotation.resolved{background:color-mix(in srgb,var(--paper) 75%,var(--bg))}.annotation p{white-space:pre-wrap;margin:7px 0 0}.tag{background:var(--soft);color:var(--accent);border-radius:5px;padding:4px 7px;font-size:12px}textarea,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}textarea{resize:vertical;min-height:76px}output{display:block;min-height:1.4em;color:var(--accent);font-size:13px;margin-top:8px}dialog{width:min(700px,calc(100% - 24px));max-height:86vh;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:22px}dialog::backdrop{background:#12263888}pre{padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:52vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}blockquote{margin:5px 0;padding-left:9px;border-left:2px solid var(--line);color:var(--muted)}[hidden]{display:none!important}
+.header-actions{display:flex;align-items:center;gap:6px}
+.icon-button{display:grid;place-items:center;width:40px;height:40px;padding:0;color:#dceaf4;background:transparent;border-color:transparent}
+.icon-button:hover,.icon-button[aria-expanded=true]{background:#254359;border-color:#487085;color:#fff}
+.icon-button:focus-visible{outline-color:#b9ebd5}
+.icon-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.export-icon svg{width:28px;height:28px}
+.export-icon text{fill:currentColor;stroke:none;font:700 6px Consolas,monospace}
+.bar{padding:5px 24px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.sheet-tabs{display:flex;flex-direction:column;gap:4px}
+.sheet-tabs button{position:relative;min-width:110px;height:34px;border-radius:9px 9px 0 0;border-bottom:0;background:var(--soft);color:var(--muted);padding:4px}
+.sheet-tabs button[aria-selected=true]{background:var(--paper);color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.sheet-tabs button[aria-selected=true]::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--paper)}
+.sheet-tabs button:focus-visible{z-index:1}
+@media(max-width:420px){.header-actions{gap:2px}.icon-button{width:36px}.brand{gap:7px;font-size:14px}}
+.bar{display:flex;min-width:0;align-items:flex-end;justify-content:space-between;gap:8px}
+.sheet-navigation{display:flex;flex:1;min-width:0;align-items:flex-end;gap:4px}
+.sheet-viewport{flex:1;min-width:0;overflow:hidden}
+.sheet-row{display:flex;align-items:flex-end;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain}
+.sheet-row::-webkit-scrollbar{display:none}
+.sheet-tabs button{flex:0 0 auto;width:max-content;white-space:nowrap}
+.sheet-tabs button:focus-visible{outline-offset:-4px}
+.sheet-arrow{flex:none;width:28px;height:30px;margin-bottom:4px;padding:0;font-size:22px;line-height:1}
+.pane-actions{display:flex;flex:none;gap:6px}
+.pane-toggle{display:flex;flex:none;align-items:center;gap:6px;margin-bottom:4px;min-height:30px;padding:4px 8px;color:var(--muted);white-space:nowrap;font-size:13px}
+.pane-toggle[aria-expanded=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.pane-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pane-toggle[aria-expanded=true] svg rect{fill:color-mix(in srgb,currentColor 14%,transparent)}
+@media(max-width:420px){.pane-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.context-tools{position:fixed;z-index:5;display:grid;gap:3px;width:min(190px,calc(100vw - 16px));padding:5px;background:var(--paper);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px #12263830}
+.context-tools button{display:flex;align-items:center;gap:8px;text-align:left;border-color:transparent;padding:7px 9px}
+.context-tools button:hover,.context-tools button:focus-visible{background:var(--soft)}
+.context-tools .sample{width:12px;height:12px;border-radius:3px;background:var(--sample);border:1px solid var(--line)}
+#commentForm{display:grid;gap:7px}
+#commentForm label{font-weight:700}
+#commentForm button{justify-self:start}
+
+.annotation-labels .tag,.annotation-type{height:calc(1.5em + 10px);padding:4px 7px;border:0;border-radius:5px;background:var(--soft);color:var(--accent)}
+.annotation-labels .tag{display:inline-flex;align-items:center}
+.annotation-type{width:auto;max-width:100%;margin:0}
+.context-tools button[data-feedback="question"]{border-top-color:var(--line)}
+.source-heading{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.revision{white-space:nowrap;font-weight:400}
+body{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+.layout > :is(nav,main,aside){min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+@media(max-width:950px){
+  .layout{grid-template-columns:minmax(0,1fr) 8px clamp(200px,var(--review-width,290px),calc(100% - 308px))}
+  .layout.wide{grid-template-columns:minmax(0,1fr)}
+  .layout,.layout.wide{grid-template-rows:minmax(0,auto) minmax(0,1fr)}
+  .layout > nav{grid-column:1/-1;max-height:min(24dvh,145px);border-right:0;border-bottom:1px solid var(--line)}
+  #outline{display:flex;flex-wrap:wrap;gap:2px 7px}
+}
+@media(max-width:680px){
+  header,.bar{padding-inline:12px}
+  .layout,.layout.wide{grid-template-columns:minmax(0,1fr)}
+  .layout{grid-template-rows:minmax(0,auto) minmax(0,1fr) minmax(0,32%)}
+  .layout.wide{grid-template-rows:minmax(0,auto) minmax(0,1fr)}
+  .layout > nav{max-height:min(20dvh,100px);padding-block:8px}
+  aside{border-left:0;border-top:1px solid var(--line)}
+}
+@media(min-width:951px){
+  .layout{
+    --outline-track:clamp(128px,var(--outline-width,190px),calc(100% - 516px));
+    --review-track:clamp(200px,var(--review-width,320px),calc(100% - var(--outline-track) - 316px));
+    grid-template-columns:var(--outline-track) 8px minmax(0,1fr) 8px var(--review-track)
+  }
+  .layout.wide{--outline-track:clamp(128px,var(--outline-width,190px),calc(100% - 308px));grid-template-columns:var(--outline-track) 8px minmax(0,1fr)}
+  .layout.no-outline{--review-track:clamp(200px,var(--review-width,320px),calc(100% - 308px));grid-template-columns:minmax(0,1fr) 8px var(--review-track)}
+  .layout.no-outline.wide{grid-template-columns:minmax(0,1fr)}
+  .layout > nav{border-right:0}
+}
+@media(max-width:950px){
+  .layout.no-outline{grid-template-rows:minmax(0,1fr)}
+}
+@media(max-width:680px){
+  .layout.no-outline{grid-template-rows:minmax(0,1fr) minmax(0,32%)}
+  .layout.no-outline.wide{grid-template-rows:minmax(0,1fr)}
+}
+.feedback-types{min-width:0;margin:0;padding:0;border:0}
+.feedback-types legend,#reviewCount{font-size:12px}
+.feedback-types legend{padding:0;margin-bottom:5px;color:var(--muted)}
+.feedback-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.feedback-switch label{position:relative;cursor:pointer}
+.feedback-switch input{position:absolute;width:1px;height:1px;opacity:0}
+.feedback-switch span{display:grid;place-items:center;min-height:34px;padding:4px;border:1px solid transparent;border-radius:6px;color:var(--muted);font-weight:400}
+.feedback-switch input:checked + span{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.feedback-switch input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+body,.brand,main,h1,h2,h3,.id,.tag,pre,output,.pane-toggle,.feedback-types legend,#reviewCount{font-size:var(--size)}
+.brand .workspace-name{font-size:16px}
+.layout > :is(nav,main,aside){line-break:strict;overflow-wrap:anywhere}
+.layout > nav{line-height:var(--outline-line-height,1.5)}
+.layout > aside{line-height:var(--review-line-height,1.5)}
+.layout > main{line-height:var(--body-line-height,1.8)}
+.layout p{line-height:inherit}
+.section-body{margin-block:1em}
+.card > h2 + .section-body{margin-block-start:.4em}
+.card + .card{margin-block-start:20px}
+.section-line{white-space:pre-wrap}
+.section-line:first-child:not(.section-list-item){text-indent:1em}
+.section-list-item{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.3em;padding-inline-start:calc((1 + var(--list-depth,0)) * 1em)}
+.section-paragraph + .section-paragraph{margin-top:.75em}
+#quote,.annotation blockquote{white-space:pre-wrap}
+#outlinePane > h3{margin-top:16px;font-weight:400}
+#reviewListHeader{margin:16px 0 8px;justify-content:space-between}
+#reviewCount{margin:0;font-weight:400}
+.review-filter{display:inline-flex;align-items:center;gap:4px;color:var(--muted);cursor:pointer}
+.review-filter input{margin:0;accent-color:var(--accent)}
+#comments{display:grid;gap:16px}
+.review-group-title{margin:0;padding-bottom:5px;border-bottom:1px solid var(--line);font:inherit;color:var(--muted)}
+.review-group-cards{display:grid;gap:8px;margin-top:8px}
+.annotation-labels,.annotation-controls{gap:5px}
+.annotation-controls{flex-wrap:nowrap;min-width:0;max-width:100%}
+.annotation-type{min-width:0}
+.annotation-icon{display:grid;flex:none;place-items:center;width:25px;height:calc(1.5em + 10px);padding:0;border-radius:5px}
+.annotation-icon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.answer-form{display:grid;gap:8px}
+.answer-options{min-width:0;margin:0;padding:0;border:0;display:grid;gap:4px}
+.answer-options legend{margin-bottom:4px;padding:0;color:var(--muted)}
+.answer-option{display:flex;align-items:center;gap:7px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.answer-option:has(input:checked){background:var(--soft);border-color:var(--accent)}
+.answer-option input{flex:none;width:14px;height:14px;margin:0;accent-color:var(--accent)}
+.answer-actions output{margin:0;min-height:0}
+.question-labels{margin-bottom:6px}
+.question-importance[data-importance="high"]{color:var(--review-red);background:color-mix(in srgb,var(--review-red) 12%,var(--paper));font-weight:700}
+.question-importance[data-importance="low"]{color:var(--muted);background:var(--bg)}
+body[data-theme="soft-gray"]{--bg:#e9ebee;--paper:#f6f7f8;--ink:#252931;--muted:#505964;--line:#cbd1d7;--accent:#375648;--soft:#e1eae4;--header:#282f39;--primary:#375648}
+body[data-theme="sepia"]{--bg:#eee5d5;--paper:#fff9ed;--ink:#372b20;--muted:#695540;--line:#d8c6ab;--accent:#744c27;--soft:#f0e3cc;--header:#403228;--primary:#744c27}
+body[data-theme="blue-gray"]{--bg:#e4ecf3;--paper:#f5f9fd;--ink:#203145;--muted:#465d76;--line:#c7d6e5;--accent:#285883;--soft:#dceaf6;--header:#233b55;--primary:#285883}
+.section-list-marker::before{content:attr(data-marker)}
+.step-link{margin-inline-start:.6em}
+.step-link::before{content:attr(data-tab);display:inline-block;margin-inline-end:.35em;color:var(--muted)}
+.step-link::after{content:attr(data-label)}
+.section-body code{font:inherit;font-family:Consolas,"BIZ UDGothic",monospace}
+.inline-code{padding:.12em .3em;border-radius:3px;background:var(--soft);overflow-wrap:anywhere}
+.code-frame{position:relative;margin:1em 0}
+.code-block{margin:0;padding:10px 44px 10px 12px;max-height:none;white-space:pre;overflow-wrap:normal;line-height:1.5;tab-size:4}
+.code-keyword{color:var(--syntax-keyword,#522e90);font-weight:700}
+.code-string{color:var(--syntax-string,#8a3c16)}
+.code-number{color:var(--syntax-number,#165a8f)}
+.code-comment{color:var(--muted)}
+body[data-theme="dark"]{--syntax-keyword:#d4b9ff;--syntax-string:#ffbd98;--syntax-number:#9fd3ff}
+.code-copy{position:absolute;inset:5px 5px auto auto;display:grid;place-items:center;width:28px;height:28px;padding:0}
+.code-copy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.code-copy .copy-done,.code-copy[data-copied="true"] .copy-symbol{display:none}
+.code-copy[data-copied="true"] .copy-done{display:block;color:var(--accent)}
+.screen-reader-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pane-splitter{position:relative;min-height:0;background:var(--bg);cursor:col-resize;touch-action:none}
+.pane-splitter::after{content:"";position:absolute;inset:0 3px;background:var(--line)}
+.pane-splitter:hover::after,.pane-splitter:focus-visible::after,.pane-splitter[data-dragging]::after{background:var(--accent)}
+.pane-splitter:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.pane-resizing,.pane-resizing *{cursor:col-resize;user-select:none}
+.layout.no-outline #outlineSplitter,.layout.wide #reviewSplitter{display:none}
+@media(max-width:950px){#outlineSplitter{display:none}}
+@media(min-width:681px){.layout > aside{border-left:0}}
+@media(max-width:680px){#reviewSplitter{display:none}}
+#feedback:empty,#exportStatus:empty,#copyServerStatus:empty,.answer-actions output:empty{display:none}
+.annotation-quote{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:start;white-space:pre-wrap;overflow-wrap:anywhere}
+.annotation-quote:hover,.annotation-quote:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
+.quote-flash{position:fixed;inset:0;z-index:4;pointer-events:none;animation:quote-fade 1.5s ease-out both}
+.quote-flash span{position:absolute;border-bottom:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+@keyframes quote-fade{0%,65%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.quote-flash{animation:none}}
+.review-linked-text{text-decoration:underline dotted var(--accent);text-underline-offset:.22em;cursor:pointer}
+.review-linked-text:hover,.review-linked-text:focus-visible{text-decoration-style:solid}
+.review-linked-text:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+.annotation:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.annotation{transition:background-color .25s ease,box-shadow .25s ease}
+.annotation.review-flash{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
+@media(prefers-reduced-motion:reduce){.annotation{transition:none}}
+.annotation-editor{display:grid;gap:6px;margin-top:7px}
+.annotation-editor textarea{background:var(--paper)}
+.markdown-table-wrap{max-width:100%;margin:1em 0;overflow-x:auto;border:1px solid var(--line);border-radius:7px;overscroll-behavior-inline:contain}
+.markdown-table{width:100%;border-collapse:collapse;background:var(--paper)}
+.markdown-table :is(th,td){min-width:6em;padding:5px 8px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);text-align:start;vertical-align:top}
+.markdown-table :is(th,td):last-child{border-inline-end:0}
+.markdown-table tbody tr:last-child td{border-bottom:0}
+.markdown-table th{position:relative;background:var(--soft)}
+.markdown-table tbody > tr:nth-child(even){--table-row-bg:color-mix(in srgb,var(--soft) 55%,var(--paper));background:var(--table-row-bg)}
+.markdown-table :is(th,td):first-child{position:sticky;inset-inline-start:0;z-index:1;box-shadow:1px 0 var(--line)}
+.markdown-table td:first-child{background:var(--table-row-bg,var(--paper))}
+.markdown-table th{white-space:nowrap}
+.markdown-table .align-center{text-align:center}
+.markdown-table .align-right{text-align:right}
+.sticky-table-header{position:fixed;z-index:2;overflow:hidden;pointer-events:none;border-inline:1px solid var(--line)}
+.sticky-table-header .markdown-table{table-layout:fixed}
+.sticky-table-header th{min-width:0}
+.markdown-table.column-sized{table-layout:fixed}
+.markdown-table.column-sized :is(th,td){min-width:0;overflow-wrap:anywhere}
+.markdown-table.column-sized th{white-space:normal}
+.table-column-grip{position:absolute;inset-block:0;inset-inline-end:0;width:9px;z-index:1;cursor:col-resize;touch-action:none}
+.table-column-grip::after{content:"";position:absolute;inset:0 0 0 auto;width:2px}
+.table-column-grip:hover::after,.table-column-grip:focus-visible::after,.table-column-grip[data-dragging]::after{background:var(--accent)}
+.sticky-table-header .table-column-grip{pointer-events:auto}
+.table-scroll-dock{position:fixed;z-index:2;height:16px;overflow-x:scroll;overflow-y:hidden;border:1px solid var(--line);border-radius:4px;background:var(--paper);overscroll-behavior-inline:contain;scrollbar-color:var(--muted) var(--bg)}
+.table-scroll-dock > span{display:block;height:1px}
+.table-scroll-dock::-webkit-scrollbar{height:12px}
+.table-scroll-dock:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.flowchart-frame{margin:1em 0;max-width:100%;overflow:auto;overscroll-behavior-inline:contain;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.flowchart-canvas{display:block}
+.wireframe-frame{max-width:680px;margin:1em 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.sheet-tabs.two-rows #upperTabs{overflow-x:hidden}
+.sheet-tabs.two-rows button{border-bottom:1px solid var(--line)}
+.sheet-tabs.two-rows button[aria-selected=true]::after{display:none}
+.sheet-row-toggle{display:grid;place-items:center}
+.sheet-row-toggle[aria-pressed=true]{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+.sheet-row-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
+.markdown-table tr:is([data-item-number],[data-database-column]):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.markdown-table tr.screen-item-flash > td{background:var(--soft)}
+.card.screen-item-flash{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.section-relations{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px}
+.definition-item-link{padding:0;border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
+.markdown-table .definition-item-link{text-align:start}
+#dbUsageChoices{display:grid;gap:6px;margin-top:12px}
+#dbUsageChoices button{text-align:start}
+.zoomable-diagram{cursor:zoom-in}
+.zoomable-diagram:hover,.zoomable-diagram:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+.diagram-dialog{width:min(96vw,1400px);max-height:92dvh}
+.diagram-dialog :is(.flowchart-frame,.wireframe-frame){height:min(74dvh,calc(92dvh - 90px));overflow:auto;cursor:grab}
+.diagram-dialog .flowchart-canvas{display:grid;align-items:safe center;min-height:100%}
+.diagram-dialog [data-panning]{cursor:grabbing;user-select:none}
+.diagram-dialog .wireframe-frame{max-width:none}
+#diagramZoomValue,#diagramPosition{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
+#diagramFit[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true">L</span><span class="workspace-name">LENS Workspace</span></div>
+  <div class="header-actions" role="group" aria-label="ワークスペース操作">
+    <button class="icon-button" id="sourceBtn" aria-label="読み込み元JSON" title="読み込み元JSON">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v3M3 19l3-8h16l-3 8Z"/><path d="m11 13-2 2 2 2m4-4 2 2-2 2"/></svg>
+    </button>
+    <button class="icon-button export-icon" id="exportBtn" disabled aria-label="AIに返すJSON" title="AIに返すJSON">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 2h11l5 5v18H6ZM17 2v5h5M10 19h8m-8 3h6"/><text x="14" y="15" text-anchor="middle">JSON</text></svg>
+    </button>
+    <button class="icon-button" id="helpBtn" aria-haspopup="dialog" aria-controls="helpDialog" aria-label="起動手順" title="起動手順">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2"/><circle cx="12" cy="16.5" r=".6" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="icon-button" id="settingsBtn" aria-label="表示設定" title="表示設定">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.5 2.4 1.6.9 2.3-.8 2 3.5-1.8 1.6v1.8l1.8 1.6-2 3.5-2.3-.8-1.6.9L14 20h-4l-.5-2.4-1.6-.9-2.3.8-2-3.5 1.8-1.6v-1.8L3.6 9l2-3.5 2.3.8 1.6-.9Z"/><circle cx="12" cy="11.5" r="3"/></svg>
+    </button>
+  </div>
+</header>
+<div class="bar">
+  <div class="sheet-navigation" id="sheetNavigation">
+    <button class="sheet-arrow" id="tabsBack" aria-label="左のタブを表示" title="左のタブを表示" aria-controls="sheetTabs" hidden>≪</button>
+    <div class="sheet-viewport" id="sheetViewport">
+      <div class="sheet-tabs" id="sheetTabs" role="tablist" aria-label="表示するページ">
+        <div class="sheet-row" id="upperTabs" role="presentation"></div>
+        <div class="sheet-row" id="lowerTabs" role="presentation" hidden></div>
+      </div>
+    </div>
+    <button class="sheet-arrow" id="tabsForward" aria-label="右のタブを表示" title="右のタブを表示" aria-controls="sheetTabs" hidden>≫</button>
+    <button class="sheet-arrow sheet-row-toggle" id="toggleTabRows" type="button" aria-label="タブの2段表示" aria-pressed="false" aria-controls="sheetTabs" title="タブの2段表示">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="7" height="4.5" rx="1"/><rect x="11.5" y="4" width="6" height="4.5" rx="1"/><rect x="2.5" y="11.5" width="6" height="4.5" rx="1"/><rect x="10.5" y="11.5" width="7" height="4.5" rx="1"/></svg>
+    </button>
+  </div>
+  <div class="pane-actions" role="group" aria-label="作業欄の表示">
+    <button class="pane-toggle" id="outlineBtn" aria-controls="outlinePane" aria-expanded="true" title="目次を閉じる">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 5v14m-4-10h1m-1 3h1"/></svg>
+      <span>目次</span>
+    </button>
+    <button class="pane-toggle" id="panelBtn" aria-controls="review" aria-expanded="true" title="レビュー欄を閉じる">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 5v14m3-10h1m-1 3h1"/></svg>
+    <span>レビュー</span>
+  </button>
+  </div>
+</div>
+<div class="layout" id="layout">
+  <nav id="outlinePane" aria-label="目次" tabindex="0"><h3>目次</h3><div id="outline"></div></nav>
+  <div class="pane-splitter" id="outlineSplitter" role="separator" aria-orientation="vertical" aria-label="目次の幅" aria-controls="outlinePane" tabindex="0"></div>
+  <main aria-label="本文" tabindex="0">
+    <div id="loadPrompt">
+      <button class="primary" id="openJson">JSONを開く</button>
+      <p id="loadStatus" role="status">サンプルを試すには response.json を開いてください。</p>
+    </div>
+    <div id="content" role="tabpanel"></div>
+  </main>
+  <div class="pane-splitter" id="reviewSplitter" role="separator" aria-orientation="vertical" aria-label="レビューの幅" aria-controls="review" tabindex="0"></div>
+  <aside id="review" aria-label="レビュー" tabindex="0">
+    <form id="commentForm" hidden>
+      <fieldset class="feedback-types">
+        <legend>AIへの指摘の種類</legend>
+        <div class="feedback-switch">
+          <label><input type="radio" name="feedbackType" value="question" checked><span>質問・確認</span></label>
+          <label><input type="radio" name="feedbackType" value="change_request"><span>修正依頼</span></label>
+        </div>
+      </fieldset>
+      <blockquote id="quote" hidden></blockquote>
+      <textarea id="comment" aria-label="指摘の内容" placeholder="質問や修正してほしい点" required></textarea>
+      <button type="submit" style="margin-top:6px">指摘を追加</button>
+    </form>
+    <output id="feedback" aria-live="polite"></output>
+    <div class="row" id="reviewListHeader" hidden>
+      <h3 id="reviewCount"></h3>
+      <label class="review-filter"><input id="showResolved" type="checkbox" autocomplete="off" aria-controls="comments">解決済みも表示</label>
+    </div>
+    <div id="comments"></div>
+  </aside>
+</div>
+<template id="reviewResolveIcon">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+</template>
+<template id="reviewReopenIcon">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg>
+</template>
+<template id="reviewEditIcon">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M5 19l4-1L20 7a2.8 2.8 0 0 0-4-4L5 14l-1 6Z"/></svg>
+</template>
+<template id="reviewDeleteIcon">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6m4-6v6"/></svg>
+</template>
+<template id="codeCopyIcon">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g class="copy-symbol"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 4H6a2 2 0 0 0-2 2v9"/></g>
+    <path class="copy-done" d="m5 12 4 4 10-10"/>
+  </svg>
+</template>
+<div id="codeCopyStatus" class="screen-reader-status" role="status"></div>
+<div class="sticky-table-header" id="stickyTableHeader" aria-hidden="true" hidden></div>
+<div class="table-scroll-dock" id="tableScrollDock" role="region" aria-label="表の横スクロール" tabindex="0" hidden><span aria-hidden="true"></span></div>
+<div class="context-tools" id="tools" role="group" aria-label="選択した本文の操作" hidden>
+  <button data-style="backgroundColor"><span class="sample" style="--sample:var(--review-background)" aria-hidden="true"></span>背景を強調</button>
+  <button data-style="color"><span class="sample" style="--sample:var(--review-red)" aria-hidden="true"></span>文字を強調</button>
+  <button data-style="clear">色を解除</button>
+  <button data-feedback="question">AIに質問・確認する</button>
+  <button data-feedback="change_request">AIに修正を依頼する</button>
+</div>
+<input id="jsonFile" type="file" accept=".json,application/json" hidden>
+<dialog id="sourceDialog">
+  <div class="row card-head"><h2 class="source-heading"><span id="sourceFilename">読み込み元JSON</span><span class="id revision" id="documentLabel"></span></h2><button data-close>閉じる</button></div>
+  <div class="row">
+    <button id="chooseJson" type="button">JSONファイルを選択</button>
+  </div>
+  <output id="sourceStatus" aria-live="polite"></output>
+  <pre id="sourceJson" hidden></pre>
+</dialog>
+<dialog id="diagramDialog" class="diagram-dialog" aria-labelledby="diagramTitle">
+  <div class="row card-head">
+    <h2 id="diagramTitle"></h2>
+    <div class="row" role="group" aria-label="図の倍率">
+      <button id="diagramZoomOut" type="button" aria-label="縮小">−</button>
+      <span id="diagramZoomValue" role="status">100%</span>
+      <button id="diagramZoomIn" type="button" aria-label="拡大">＋</button>
+      <button id="diagramPrevious" type="button" hidden>前の図</button>
+      <span id="diagramPosition" role="status" hidden></span>
+      <button id="diagramNext" type="button" hidden>次の図</button>
+      <button id="diagramFit" type="button" aria-pressed="false">全体表示</button>
+      <button data-close>閉じる</button>
+    </div>
+  </div>
+  <div id="diagramPreview"></div>
+</dialog>
+<dialog id="dbUsageDialog" aria-labelledby="dbUsageTitle">
+  <div class="row card-head"><h2 id="dbUsageTitle"></h2><button data-close>閉じる</button></div>
+  <div id="dbUsageChoices"></div>
+</dialog>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="row card-head"><h2 id="helpTitle">ローカルサーバーで開く</h2><button data-close>閉じる</button></div>
+  <ol>
+    <li>
+      <p><code>index.html</code>、<code>serve.py</code>、<code>response.json</code>、<code>settings.json</code> があるフォルダをエクスプローラーで開きます。アドレスバーに <code>powershell</code> と入力して Enter を押します。</p>
+    </li>
+    <li>
+      <p>PowerShell に次のコマンドを貼り付けて Enter を押します。</p>
+      <pre><code id="serverCommand">python serve.py</code></pre>
+      <div class="row">
+        <button id="copyServerCommand" type="button">コピー</button>
+        <span id="copyServerStatus" role="status"></span>
+      </div>
+    </li>
+    <li>
+      <p>PowerShell を開いたまま、ブラウザーで <a href="http://127.0.0.1:8001/index.html" target="_blank" rel="noopener">LENS Workspace を開きます</a>。同じフォルダの本文JSONと設定JSONが自動で読み込まれます。</p>
+    </li>
+  </ol>
+  <p>JSONを更新したら、ブラウザーを再読み込みします。サーバーを停止するときは、PowerShell で <kbd>Ctrl</kbd> + <kbd>C</kbd> を押します。</p>
+</dialog>
+<dialog id="settings">
+  <div class="row card-head"><h2>表示設定</h2><button data-close>閉じる</button></div>
+  <p><label for="theme">テーマ</label></p><select id="theme">
+    <option value="light">ライト</option>
+    <option value="dark">ダーク</option>
+    <option value="soft-gray">ソフトグレー</option>
+    <option value="sepia">セピア</option>
+    <option value="blue-gray">ブルーグレー</option>
+  </select>
+  <p><label for="font">文字サイズ <span id="fontValue"></span></label></p><input type="range" id="font" min="11" max="22">
+  <p><label for="bodyLineHeight">本文の行間 <span id="bodyLineHeightValue"></span></label></p>
+  <input type="range" id="bodyLineHeight" min="1.2" max="2.5" step="0.1">
+  <p><label for="outlineLineHeight">目次の行間 <span id="outlineLineHeightValue"></span></label></p>
+  <input type="range" id="outlineLineHeight" min="1.2" max="2.5" step="0.1">
+  <p><label for="reviewLineHeight">レビューの行間 <span id="reviewLineHeightValue"></span></label></p>
+  <input type="range" id="reviewLineHeight" min="1.2" max="2.5" step="0.1">
+  <div class="row" style="margin-top:14px">
+    <button id="chooseSettings" type="button">設定JSONを開く</button>
+    <button id="resetDisplay" type="button">初期値に戻す</button>
+  </div>
+  <input id="settingsFile" type="file" accept=".json,application/json" hidden>
+  <output id="settingsStatus" aria-live="polite"></output>
+</dialog>
+<dialog id="exportDialog">
+  <div class="row card-head"><h2>AIに返すJSON</h2><button data-close>閉じる</button></div>
+  <p class="muted">表示元と同じ版数で、未解決の質問・修正依頼とAIへの回答を出力します。</p>
+  <pre id="json"></pre>
+  <div class="row"><button class="primary" id="copy">コピー</button><button id="download">JSONを保存</button></div>
+  <output id="exportStatus" aria-live="polite"></output>
+</dialog>
+<script>
+const sampleFilename = "response.json";
+const settingsFilename = "settings.json";
+let source;
+const feedbackTypes = {
+  question: {name:'質問・確認',example:'例：この条件の根拠は要件 REQ-014 で合っていますか？'},
+  change_request: {name:'修正依頼',example:'例：「終了日」を「契約終了日」に統一してください。'}
+};
+let storageKey;
+let sheetViews = [];
+const tabElementId = id => "sheet-tab-" + id;
+const $ = id => document.getElementById(id);
+const contentPane = $("content").parentElement;
+const layout = $('layout');
+const sectionHash = id => '#section-' + id;
+history.scrollRestoration = 'manual';
+function clearSectionLink() {
+  if (!location.hash.startsWith('#section-')) return;
+  history.replaceState(history.state,'',location.href.slice(0,-location.hash.length));
+}
+clearSectionLink();
+function reviewState(data = {}) {
+  const {styles = {},comments = [],answers = {}} = data;
+  return {styles,comments,answers};
+}
+let state = reviewState();
+let page = 'design';
+const tabView = new Map();
+let target = null;
+let selection = null;
+let loadRequest = 0;
+const displayKey = "lens-mock-display";
+const defaultDisplay = {theme:"light",size:11,bodyLineHeight:1.8,outlineLineHeight:1.5,reviewLineHeight:1.5,paneWidths:{},paneVisibility:{outline:true,review:true},showResolved:false,twoRowTabs:false};
+const lineHeightVariables = {bodyLineHeight:"--body-line-height",outlineLineHeight:"--outline-line-height",reviewLineHeight:"--review-line-height"};
+const widthVariables = {outline:"--outline-width",review:"--review-width"};
+function readDisplay(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+  const settings = {paneWidths:{},paneVisibility:{}};
+  if (["light","dark","soft-gray","sepia","blue-gray"].includes(data.theme)) settings.theme = data.theme;
+  if (Number.isInteger(data.size) && data.size >= 11 && data.size <= 22) settings.size = data.size;
+  for (const key of Object.keys(lineHeightVariables)) {
+    const height = data[key];
+    if (Number.isFinite(height) && height >= 1.2 && height <= 2.5) settings[key] = Math.round(height * 10) / 10;
+  }
+  for (const key of ["showResolved","twoRowTabs"]) if (typeof data[key] === "boolean") settings[key] = data[key];
+  for (const key of Object.keys(widthVariables)) {
+    const width = data.paneWidths?.[key] ?? data.paneWidths?.[widthVariables[key]];
+    if (Number.isFinite(width) && width > 0) settings.paneWidths[key] = width;
+    const visible = data.paneVisibility?.[key];
+    if (typeof visible === "boolean") settings.paneVisibility[key] = visible;
+  }
+  return settings;
+}
+function mergeDisplay(base,patch) {
+  return {...base,...patch,paneWidths:{...base.paneWidths,...patch.paneWidths},
+    paneVisibility:{...base.paneVisibility,...patch.paneVisibility}};
+}
+let displayOverrides = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(displayKey));
+  if (saved) {
+    displayOverrides = readDisplay(saved.overrides ?? saved);
+    if (!Object.hasOwn(saved,"overrides")) {
+      for (const key of ["theme","size","showResolved"]) {
+        if (displayOverrides[key] === defaultDisplay[key]) delete displayOverrides[key];
+      }
+      for (const key of Object.keys(widthVariables)) {
+        if (displayOverrides.paneVisibility?.[key] === true) delete displayOverrides.paneVisibility[key];
+      }
+    }
+  }
+} catch {}
+let displayBase = defaultDisplay;
+const display = mergeDisplay(displayBase,displayOverrides);
+function saveJson(key,data) {
+  try { localStorage.setItem(key,JSON.stringify(data)); }
+  catch { $('feedback').textContent = 'ブラウザーへの保存ができませんでした。'; }
+}
+function saveDisplay(patch) {
+  displayOverrides = mergeDisplay(displayOverrides,patch);
+  saveJson(displayKey,{overrides:displayOverrides});
+}
+function saveDocument() {
+  if (storageKey) saveJson(storageKey,{styles:state.styles,comments:state.comments,answers:legacyAnswers});
+}
+let legacyAnswers = {};
+let sourceUsesAnswerFile = false;
+function loadReviewState() {
+  let saved;
+  try {
+    const stored = localStorage.getItem(storageKey) ??
+      (source.documentId === 'DES-001' && source.revision === 1 ? localStorage.getItem('lens-mock-v1') : null);
+    saved = JSON.parse(stored);
+  } catch {}
+  state = reviewState(saved ?? undefined);
+  legacyAnswers = {...state.answers};
+  if (saved && Object.keys(saved).some(key => !Object.hasOwn(state,key))) saveDocument();
+}
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+function documentSheets(data) {
+  return data.sheets === undefined ? [{id:"design",title:"設計",sections:data.design?.sections}] : data.sheets;
+}
+function sectionsForPage(id) {
+  return sheetViews.find(sheet => sheet.id === id)?.sections ?? [];
+}
+function findSection(id) {
+  return sectionsForPage(sectionPage(id)).find(section => section.id === id);
+}
+const reviewCards = new Map();
+let lastFollowedComment = null;
+let flashedReviewCard;
+let reviewFlashTimer;
+function flashReviewCard(card) {
+  clearTimeout(reviewFlashTimer);
+  if (flashedReviewCard !== card) flashedReviewCard?.classList.remove("review-flash");
+  flashedReviewCard = card;
+  card.classList.add("review-flash");
+  reviewFlashTimer = setTimeout(() => {
+    card.classList.remove("review-flash");
+    flashedReviewCard = null;
+  },1250);
+}
+function followReviewLink(comments) {
+  const next = (comments.indexOf(lastFollowedComment) + 1) % comments.length;
+  const comment = comments[next];
+  const card = reviewCards.get(comment);
+  if (!card) return;
+  const previous = linkPosition();
+  lastFollowedComment = comment;
+  showPanel(true);
+  const pane = $("review");
+  pane.scrollTop += card.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12;
+  card.focus({preventScroll:true});
+  flashReviewCard(card);
+  saveLinkNavigation(previous);
+}
+function matchesQuote(range,body) {
+  if (!range) return false;
+  const {start,end,text} = range;
+  return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end &&
+    end <= body.length && body.slice(start,end) === text;
+}
+function repaintSection(id) {
+  for (const body of $("content").querySelectorAll("[data-body]")) {
+    if (id === undefined || body.dataset.body === id) paint(body,findSection(body.dataset.body));
+  }
+}
+function visibleReviewComments() {
+  const unresolved = state.comments.filter(comment => !comment.resolved);
+  if (!$("showResolved").checked) return unresolved;
+  return unresolved.concat(state.comments.filter(comment => comment.resolved));
+}
+const tableColumnWidths = new Map();
+const minTableColumnWidth = 56;
+const maxTableColumnWidth = 4000;
+function applyTableWidths(table,widths) {
+  table.classList.add("column-sized");
+  const columns = table.querySelector("colgroup").children;
+  const headers = table.tHead.rows[0].cells;
+  widths.forEach((width,index) => {
+    columns[index].style.width = width + "px";
+    headers[index].querySelector(".table-column-grip").setAttribute("aria-valuenow",Math.round(width));
+  });
+  table.style.width = widths.reduce((sum,width) => sum + width,0) + "px";
+  queueStickyTableHeader();
+}
+function bindTableColumnGrip(grip,table,index) {
+  let drag = null;
+  const widths = () => Array.from(table.tHead.rows[0].cells,cell => cell.getBoundingClientRect().width);
+  function resize(columns,value) {
+    const next = Math.round(Math.max(minTableColumnWidth,Math.min(maxTableColumnWidth,value)));
+    if (next === columns[index]) return;
+    const adjusted = columns.slice();
+    adjusted[index] = next;
+    tableColumnWidths.set(table.dataset.tableKey,adjusted);
+    applyTableWidths(table,adjusted);
+  }
+  grip.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const columns = widths();
+    drag = {pointer:event.pointerId,x:event.clientX,columns};
+    grip.setPointerCapture(event.pointerId);
+    grip.dataset.dragging = "";
+    event.preventDefault();
+  };
+  grip.onpointermove = event => {
+    if (drag?.pointer !== event.pointerId || event.clientX === drag.x && !drag.moved) return;
+    drag.moved = true;
+    resize(drag.columns,drag.columns[index] + event.clientX - drag.x);
+  };
+  grip.onlostpointercapture = () => {
+    drag = null;
+    delete grip.dataset.dragging;
+  };
+  grip.onfocus = () => grip.setAttribute("aria-valuenow",Math.round(widths()[index]));
+  grip.onkeydown = event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const columns = widths();
+    const step = (event.shiftKey ? 32 : 8) * (event.key === "ArrowLeft" ? -1 : 1);
+    resize(columns,columns[index] + step);
+  };
+}
+function appendTableColumnGrip(cell,table,index,label) {
+  const grip = node("span","","table-column-grip");
+  grip.tabIndex = 0;
+  grip.title = "列幅を調整";
+  grip.setAttribute("role","separator");
+  grip.setAttribute("aria-label",label + "の列幅");
+  grip.setAttribute("aria-orientation","vertical");
+  grip.setAttribute("aria-valuemin",minTableColumnWidth);
+  grip.setAttribute("aria-valuemax",maxTableColumnWidth);
+  bindTableColumnGrip(grip,table,index);
+  cell.append(grip);
+}
+function markdownCells(line) {
+  const pipes = [...line.matchAll(/\\.|\|/g)].filter(match => match[0] === "|").map(match => match.index);
+  const hasPipe = pipes.length > 0;
+  let from = 0;
+  let end = line.length;
+  if (pipes[0] === line.length - line.trimStart().length) from = pipes.shift() + 1;
+  if (pipes.at(-1) === line.trimEnd().length - 1) end = pipes.pop();
+  const cells = [...pipes,end].map(to => {
+    const raw = line.slice(from,to);
+    const text = raw.trim();
+    const start = from + raw.length - raw.trimStart().length;
+    from = to + 1;
+    return {start,end:start + text.length,text};
+  });
+  return {cells,hasPipe};
+}
+function parseFlowchart(code) {
+  const lines = code.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("%%"));
+  const direction = lines.shift()?.match(/^flowchart\s+(TD|TB|LR)$/i)?.[1].toUpperCase();
+  if (!direction) return null;
+  const labels = new Map();
+  const diamonds = new Set();
+  const edges = [];
+  const entry = /([A-Za-z][A-Za-z0-9_]*)(?:\[(?:"([^"]*)"|([^\]]*))\]|\{(?:"([^"]*)"|([^}]*))\})?/.source;
+  const syntax = new RegExp("^" + entry + "(?:\\s*-->\\s*(?:\\|([^|]+)\\|\\s*)?" + entry + ")?$");
+  for (const line of lines) {
+    const match = line.match(syntax);
+    if (!match) return null;
+    const [,from,quotedFrom,plainFrom,decisionFrom,questionFrom,edgeLabel,to,quotedTo,plainTo,decisionTo,questionTo] = match;
+    labels.set(from,quotedFrom ?? plainFrom ?? decisionFrom ?? questionFrom ?? labels.get(from) ?? from);
+    if (decisionFrom !== undefined || questionFrom !== undefined) diamonds.add(from);
+    if (to) {
+      labels.set(to,quotedTo ?? plainTo ?? decisionTo ?? questionTo ?? labels.get(to) ?? to);
+      if (decisionTo !== undefined || questionTo !== undefined) diamonds.add(to);
+      edges.push({from,to,label:edgeLabel?.trim() ?? ""});
+    }
+  }
+  return labels.size ? {horizontal:direction === "LR",labels,diamonds,edges} : null;
+}
+function parseStateDiagram(code) {
+  const lines = code.split(/\r?\n/).map(line=>line.trim()).filter(line=>line && !line.startsWith("%%"));
+  if (!/^stateDiagram(?:-v2)?$/.test(lines.shift() ?? "")) return null;
+  const labels = new Map();
+  const markers = new Map();
+  const edges = [];
+  let horizontal = false;
+  function state(id,endpoint) {
+    if (id !== "[*]") {
+      if (!labels.has(id)) labels.set(id,id);
+      return id;
+    }
+    const markerId = "$" + endpoint;
+    markers.set(markerId,endpoint);
+    labels.set(markerId,endpoint === "start" ? "開始点" : "終端");
+    return markerId;
+  }
+  for (const line of lines) {
+    const direction = line.match(/^direction\s+(LR|TB|TD)$/i);
+    if (direction) { horizontal = direction[1].toUpperCase() === "LR"; continue; }
+    const named = line.match(/^state\s+"([^"]+)"\s+as\s+([A-Za-z]\w*)$/);
+    if (named) { labels.set(named[2],named[1]); continue; }
+    const described = line.match(/^([A-Za-z]\w*)\s*:\s*(.+)$/);
+    if (described) { labels.set(described[1],described[2]); continue; }
+    if (/^[A-Za-z]\w*$/.test(line)) { state(line); continue; }
+    const edge = line.match(/^(\[\*\]|[A-Za-z]\w*)\s*-->\s*(\[\*\]|[A-Za-z]\w*)(?:\s*:\s*(.+))?$/);
+    if (!edge) return null;
+    edges.push({from:state(edge[1],"start"),to:state(edge[2],"end"),label:edge[3] ?? ""});
+  }
+  return labels.size ? {horizontal,labels,edges,markers,diamonds:new Set()} : null;
+}
+function stateDiagramLevels(labels,edges) {
+  const incoming = new Map([...labels.keys()].map(id=>[id,0]));
+  const outgoing = new Map([...labels.keys()].map(id=>[id,[]]));
+  for (const {from,to} of edges) {
+    if (from === to) continue;
+    outgoing.get(from).push(to);
+    incoming.set(to,incoming.get(to)+1);
+  }
+  const queue = [...labels.keys()].filter(id=>incoming.get(id)===0);
+  const levels = new Map(queue.map(id=>[id,0]));
+  for (let index=0;index<queue.length;index++) {
+    const id = queue[index];
+    for (const to of outgoing.get(id)) {
+      levels.set(to,Math.max(levels.get(to) ?? 0,levels.get(id)+1));
+      incoming.set(to,incoming.get(to)-1);
+      if (incoming.get(to)===0) queue.push(to);
+    }
+  }
+  return queue.length===labels.size ? levels : null;
+}
+function layoutFlowchart(graph) {
+  const {horizontal,labels,edges} = graph;
+  const outgoing = new Map([...labels.keys()].map(id => [id,[]]));
+  const destinations = new Set();
+  for (const {from,to} of edges) {
+    outgoing.get(from).push(to);
+    destinations.add(to);
+  }
+  let levels = new Map();
+  function visit(roots) {
+    for (const id of roots) levels.set(id,0);
+    for (let index = 0; index < roots.length; index++) {
+      const id = roots[index];
+      for (const to of outgoing.get(id)) {
+        if (levels.has(to)) continue;
+        levels.set(to,levels.get(id) + 1);
+        roots.push(to);
+      }
+    }
+  }
+  visit([...labels.keys()].filter(id => !destinations.has(id)));
+  for (const id of labels.keys()) if (!levels.has(id)) visit([id]);
+  if (graph.markers) levels = stateDiagramLevels(labels,edges) ?? levels;
+  const ranks = [];
+  for (const id of labels.keys()) (ranks[levels.get(id)] ??= []).push(id);
+  const lanes = Math.max(...ranks.map(rank => rank.length));
+  const runtimes = graph.deployments ? [...graph.deployments.values()] : [];
+  const width = Math.max(graph.components ? 174 : 144,
+    ...[...labels.values()].map(label=>[...label].length*(graph.deployments ? 16 : 19)+28),
+    ...runtimes.flat().map(label=>[...label].length*15+34));
+  const height = graph.deployments ? 39+21*Math.max(1,...runtimes.map(items=>items.length)) : 42;
+  const padding = graph.markers ? Math.max(54,...edges.map(edge => [...edge.label].length * 5 + 38)) : 50;
+  const linkGap = graph.components ? Math.max(78,...edges.map(edge=>[...edge.label].length*10+16)) : 78;
+  const stepX = width + (horizontal ? linkGap : 42);
+  const stepY = height + (horizontal ? 36 : 62);
+  const boxes = new Map();
+  ranks.forEach((rank,level) => rank.forEach((id,index) => {
+    const lane = index + (lanes - rank.length) / 2;
+    boxes.set(id,{level,x:padding + (horizontal ? level : lane)*stepX,y:padding + (horizontal ? lane : level)*stepY});
+  }));
+  return {boxes,width,height,canvasWidth:2*padding + width + ((horizontal ? ranks.length : lanes)-1)*stepX,
+    canvasHeight:2*padding + height + ((horizontal ? lanes : ranks.length)-1)*stepY};
+}
+function flowchartPath(a,b,width,height,horizontal) {
+  if (b.level > a.level) {
+    if (horizontal) {
+      const x1=a.x+width, x2=b.x, y1=a.y+height/2, y2=b.y+height/2, mid=(x1+x2)/2;
+      return [[x1,y1],[mid,y1],[mid,y2],[x2,y2]];
+    }
+    const x1=a.x+width/2, x2=b.x+width/2, y1=a.y+height, y2=b.y, mid=(y1+y2)/2;
+    return [[x1,y1],[x1,mid],[x2,mid],[x2,y2]];
+  }
+  if (horizontal) {
+    const y=Math.min(a.y,b.y)-35, x1=a.x+width/2-12, x2=b.x+width/2+12;
+    return [[x1,a.y],[x1,y],[x2,y],[x2,b.y]];
+  }
+  const x=Math.max(a.x,b.x)+width+35, y1=a.y+height/2-9, y2=b.y+height/2+9;
+  return [[a.x+width,y1],[x,y1],[x,y2],[b.x+width,y2]];
+}
+function svgNode(tag,attributes,text) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [name,value] of Object.entries(attributes)) element.setAttribute(name,value);
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+function renderFlowchart(graph) {
+  const frame = node("div","","flowchart-frame");
+  frame.tabIndex = 0;
+  frame.setAttribute("role","img");
+  const deploymentSummary = graph.deployments ? [...graph.deployments].map(([id,runs]) =>
+    graph.labels.get(id) + " で " + runs.join("、") + " が動作").join("。") + "。" : "";
+  frame.setAttribute("aria-label",deploymentSummary + (graph.edges.length ? graph.edges.map(({from,to,label}) =>
+    graph.labels.get(from) + " から " + graph.labels.get(to) + (label ? "（" + label + "）" : "")).join("、") :
+    [...graph.labels.values()].join("、")));
+  const host = node("div","","flowchart-canvas");
+  if (typeof host.attachShadow !== "function") return null;
+  // Keep drawing labels out of the source text used for review offsets.
+  const drawing = host.attachShadow({mode:"open"});
+  const css = node("style",[
+    "svg{display:block;margin-inline:auto;user-select:none}",
+    "rect,.decision,.storage{fill:var(--paper);stroke:var(--accent);stroke-width:1.4}",
+    ".component-tab{fill:var(--soft);stroke-width:1}.runtime-box{fill:var(--paper);stroke:var(--accent)}.runtime-artifact{fill:var(--soft);stroke:var(--line);stroke-width:1}",
+    "path{fill:none;stroke:var(--accent);stroke-width:1.4}",
+    "polygon,.state-dot{fill:var(--accent)}.state-ring{fill:none;stroke:var(--accent);stroke-width:1.5}",
+    "text{fill:var(--ink);font:600 calc(var(--size) + 2px) sans-serif;text-anchor:middle;dominant-baseline:middle}",
+    ".edge-label{font:400 var(--size) sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}"
+  ].join("\n"));
+  const {boxes,width,height,canvasWidth,canvasHeight} = layoutFlowchart(graph);
+  const svg = svgNode("svg",{width:canvasWidth,height:canvasHeight,viewBox:"0 0 " + canvasWidth + " " + canvasHeight,"aria-hidden":"true"});
+  for (const {from,to,label} of graph.edges) {
+    const [a,b,c,d] = flowchartPath(boxes.get(from),boxes.get(to),width,height,graph.horizontal);
+    const axis = graph.horizontal ? 0 : 1;
+    const dotInset = (graph.horizontal ? width : height)/2 - 9;
+    if (graph.markers?.has(from)) a[axis] -= dotInset;
+    if (graph.markers?.has(to)) d[axis] += dotInset;
+    svg.append(svgNode("path",{d:"M" + a + " C" + b + " " + c + " " + d}));
+    const length = Math.hypot(d[0]-c[0],d[1]-c[1]) || 1;
+    const x = (d[0]-c[0])/length, y = (d[1]-c[1])/length;
+    const tip = [d,[d[0]-8*x-4*y,d[1]-8*y+4*x],[d[0]-8*x+4*y,d[1]-8*y-4*x]];
+    svg.append(svgNode("polygon",{points:tip.join(" ")}));
+    if (label) {
+      const mid = [0,1].map(axis => (a[axis]+3*b[axis]+3*c[axis]+d[axis])/8);
+      svg.append(svgNode("text",{x:mid[0],y:mid[1]-9,class:"edge-label"},label));
+    }
+  }
+  for (const [id,label] of graph.labels) {
+    const {x,y} = boxes.get(id);
+    const deployed = graph.deployments?.get(id);
+    if (deployed) {
+      svg.append(svgNode("rect",{x,y,width,height,rx:7,class:"runtime-box"}),
+        svgNode("text",{x:x+width/2,y:y+16,class:"runtime-title"},label));
+      for (const [index,artifact] of deployed.entries()) {
+        const top=y+30+index*21;
+        svg.append(svgNode("rect",{x:x+10,y:top,width:width-20,height:18,rx:4,class:"runtime-artifact"}),
+          svgNode("text",{x:x+width/2,y:top+9,class:"artifact-label"},artifact));
+      }
+      continue;
+    }
+    const component = graph.components?.get(id);
+    if (component) {
+      if (component === "database") {
+        const edge = x+width, base=y+height;
+        const path = "M"+x+","+(y+7)+" C"+x+","+(y-1)+" "+edge+","+(y-1)+" "+edge+","+(y+7)+
+          " V"+(base-7)+" C"+edge+","+(base+1)+" "+x+","+(base+1)+" "+x+","+(base-7)+" Z";
+        const rim = "M"+x+","+(y+7)+" C"+x+","+(y+15)+" "+edge+","+(y+15)+" "+edge+","+(y+7);
+        svg.append(svgNode("path",{d:path,class:"storage"}),svgNode("path",{d:rim}));
+      } else {
+        svg.append(svgNode("rect",{x,y,width,height,rx:6,class:"component-box"}),
+          svgNode("rect",{x:x+width-18,y:y+6,width:11,height:10,rx:1,class:"component-tab"}),
+          svgNode("rect",{x:x+width-20,y:y+8,width:4,height:2,class:"component-tab"}),
+          svgNode("rect",{x:x+width-20,y:y+12,width:4,height:2,class:"component-tab"}));
+      }
+      svg.append(svgNode("text",{x:x+width/2,y:y+height/2+4},label));
+      continue;
+    }
+    const marker = graph.markers?.get(id);
+    if (marker) {
+      const cx=x+width/2, cy=y+height/2;
+      if (marker==="end") svg.append(svgNode("circle",{cx,cy,r:9,class:"state-ring"}));
+      svg.append(svgNode("circle",{cx,cy,r:marker==="end" ? 5 : 9,class:"state-dot"}));
+      continue;
+    }
+    const shape = graph.diamonds.has(id) ? svgNode("polygon",{class:"decision",
+      points:[[x+width/2,y],[x+width,y+height/2],[x+width/2,y+height],[x,y+height/2]].join(" ")}) :
+      svgNode("rect",{x,y,width,height,rx:7});
+    svg.append(shape,svgNode("text",{x:x+width/2,y:y+height/2},label));
+  }
+  drawing.append(css,svg);
+  frame.append(host);
+  return frame;
+}
+function parseSequence(code) {
+  const lines = code.split(/\r?\n/).map(line=>line.trim()).filter(line=>line && !line.startsWith("%%"));
+  if (lines.shift() !== "sequenceDiagram") return null;
+  const participants = new Map();
+  const messages = [];
+  for (const line of lines) {
+    const declaration = line.match(/^(?:participant|actor)\s+([A-Za-z][A-Za-z0-9_]*)(?:\s+as\s+(.+))?$/);
+    if (declaration) {
+      const [,id,label] = declaration;
+      participants.set(id,label ?? participants.get(id) ?? id);
+      continue;
+    }
+    const message = line.match(/^([A-Za-z][A-Za-z0-9_]*)\s*(--?>>|--?>)\s*([A-Za-z][A-Za-z0-9_]*)\s*:\s*(.+)$/);
+    if (!message) return null;
+    const [,from,arrow,to,label] = message;
+    for (const id of [from,to]) if (!participants.has(id)) participants.set(id,id);
+    messages.push({from,to,label,dotted:arrow.startsWith("--"),arrowhead:arrow.endsWith(">>")});
+  }
+  return messages.length ? {participants,messages} : null;
+}
+function renderSequence({participants,messages}) {
+  const frame = node("div","","flowchart-frame");
+  frame.tabIndex = 0;
+  frame.setAttribute("role","img");
+  frame.setAttribute("aria-label",messages.map(({from,to,label}) =>
+    participants.get(from) + " から " + participants.get(to) + "（" + label + "）").join("、"));
+  const host = node("div","","flowchart-canvas");
+  if (typeof host.attachShadow !== "function") return null;
+  const tree = host.attachShadow({mode:"open"});
+  const styles = node("style",[
+    "svg{display:block;margin-inline:auto;user-select:none}",
+    "rect{fill:var(--paper);stroke:var(--accent);stroke-width:1.4}",
+    "path{fill:none;stroke:var(--accent);stroke-width:1.4}",
+    ".lifeline{stroke:var(--muted);stroke-dasharray:3 5}.dotted{stroke-dasharray:5 4}",
+    "polygon{fill:var(--accent)}",
+    "text{fill:var(--ink);font:600 calc(var(--size) + 2px) sans-serif;text-anchor:middle;dominant-baseline:middle}",
+    ".message{font:400 var(--size) sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}"
+  ].join("\n"));
+  const boxWidth = Math.max(112,...[...participants.values()].map(name=>[...name].length*18+18));
+  const longest = Math.max(...messages.map(message=>[...message.label].length*15+20));
+  const gap = Math.max(boxWidth+42,longest);
+  const padding = Math.max(boxWidth/2+24,92,...messages.filter(item=>item.from===item.to).map(item=>[...item.label].length*9));
+  const width = padding*2+gap*(participants.size-1);
+  const height = 110+messages.length*46;
+  const svg = svgNode("svg",{width,height,viewBox:"0 0 "+width+" "+height,"aria-hidden":"true"});
+  const positions = new Map([...participants.keys()].map((id,index)=>[id,padding+gap*index]));
+  for (const [id,name] of participants) {
+    const x = positions.get(id);
+    svg.append(svgNode("path",{d:"M"+x+",54 V"+(height-22),class:"lifeline"}),
+      svgNode("rect",{x:x-boxWidth/2,y:20,width:boxWidth,height:34,rx:6}),svgNode("text",{x,y:37},name));
+  }
+  messages.forEach(({from,to,label,dotted,arrowhead},index)=>{
+    const x1=positions.get(from), x2=positions.get(to), y=88+index*46;
+    const loop = from === to;
+    const offset = x1 > width/2 ? -44 : 44;
+    const path = loop ? "M"+x1+","+y+" h"+offset+" v18 H"+x2 : "M"+x1+","+y+" H"+x2;
+    svg.append(svgNode("path",{d:path,class:dotted ? "dotted" : ""}));
+    if (arrowhead) {
+      const direction = loop ? -Math.sign(offset) : Math.sign(x2-x1);
+      const tipY = loop ? y+18 : y;
+      svg.append(svgNode("polygon",{points:[[x2,tipY],[x2-8*direction,tipY-4],[x2-8*direction,tipY+4]].join(" ")}));
+    }
+    svg.append(svgNode("text",{x:loop ? x1+offset/2 : (x1+x2)/2,y:y-12,class:"message"},label));
+  });
+  tree.append(styles,svg);
+  frame.append(host);
+  return frame;
+}
+const erCardinality = {"||":"1","|o":"0..1","o|":"0..1","}o":"0..多","o{":"0..多","}|":"1..多","|{":"1..多"};
+function parseEntityDiagram(code) {
+  const lines = code.split(/\r?\n/).map(line=>line.trim()).filter(line=>line && !line.startsWith("%%"));
+  if (lines.shift() !== "erDiagram") return null;
+  const entities = new Map();
+  const relations = [];
+  let fields = null;
+  for (const line of lines) {
+    if (fields) {
+      if (line === "}") { fields = null; continue; }
+      const field = line.match(/^([A-Za-z][\w()[\],.-]*)\s+([A-Za-z][\w]*)(?:\s+((?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*))?(?:\s+"[^"]*")?$/);
+      if (!field) return null;
+      const [,type,name,keys] = field;
+      fields.push({type,name,keys:keys?.split(/\s*,\s*/) ?? []});
+      continue;
+    }
+    const entity = line.match(/^([A-Za-z][\w]*)\s*\{$/);
+    if (entity) {
+      const id = entity[1];
+      if (entities.get(id)?.length) return null;
+      fields = [];
+      entities.set(id,fields);
+      continue;
+    }
+    const relation = line.match(/^([A-Za-z][\w]*)\s*(\|\||\|o|\}\||\}o)(--|\.\.)(\|\||o\||\|\{|o\{)\s*([A-Za-z][\w]*)\s*:\s*(.+)$/);
+    if (!relation) return null;
+    const [,from,left,connector,right,to,label] = relation;
+    for (const id of [from,to]) if (!entities.has(id)) entities.set(id,[]);
+    relations.push({from,to,left:erCardinality[left],right:erCardinality[right],dashed:connector==="..",label:label.replace(/^"(.*)"$/,"$1")});
+  }
+  return !fields && entities.size ? {entities,relations} : null;
+}
+function renderEntityDiagram({entities,relations}) {
+  const frame = node("div","","flowchart-frame");
+  frame.tabIndex = 0;
+  frame.setAttribute("role","img");
+  frame.setAttribute("aria-label",[
+    ...[...entities].map(([id,fields])=>id+" "+fields.filter(field=>field.keys.length).map(field=>field.name+" "+field.keys.join(", ")).join("、")),
+    ...relations.map(({from,to,left,right})=>from+" "+left+" 対 "+to+" "+right)
+  ].join("。"));
+  const host = node("div","","flowchart-canvas");
+  if (typeof host.attachShadow !== "function") return null;
+  const tree = host.attachShadow({mode:"open"});
+  const style = node("style",[
+    "svg{display:block;margin-inline:auto;user-select:none}",
+    "rect{fill:var(--paper);stroke:var(--line)}.entity-title{fill:var(--soft)}",
+    "path{fill:none;stroke:var(--line)}.relation{stroke:var(--accent);stroke-width:1.5}.dashed{stroke-dasharray:6 4}",
+    "text{fill:var(--ink);font:var(--size) monospace;dominant-baseline:middle}",
+    ".name{font-weight:700}.key,.cardinality{fill:var(--accent);font-weight:700}",
+    ".cardinality,.relation-label{text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}.relation-label{font-family:sans-serif}"
+  ].join("\n"));
+  const cols = [...entities.values()].flat();
+  const fieldWidth = Math.max(100,...cols.map(field=>field.name.length*8+13));
+  const typeWidth = Math.max(66,...cols.map(field=>field.type.length*8+13));
+  const tableWidth = Math.max(fieldWidth+typeWidth+68,...[...entities.keys()].map(name=>name.length*9+24));
+  const gap = Math.max(124,...relations.map(item=>item.label.length*15+30));
+  const pad = 24, top = 28, header = 32, rowHeight = 25;
+  const width = 2*pad+entities.size*tableWidth+(entities.size-1)*gap;
+  const height = 2*top+header+Math.max(1,...[...entities.values()].map(fields=>fields.length))*rowHeight;
+  const svg = svgNode("svg",{width,height,viewBox:"0 0 "+width+" "+height,"aria-hidden":"true"});
+  const positions = new Map([...entities.keys()].map((id,index)=>[id,pad+index*(tableWidth+gap)]));
+  const fieldY = (id,index)=>top+header+rowHeight*(index<0 ? Math.max(.5,entities.get(id).length/2) : index+.5);
+  for (const {from,to,left,right,dashed,label} of relations) {
+    const a = entities.get(from), b = entities.get(to);
+    const pair = a.find(field=>b.some(other=>field.name===other.name &&
+      (field.keys.includes("PK") && other.keys.includes("FK") || field.keys.includes("FK") && other.keys.includes("PK"))));
+    const x1 = positions.get(from), x2 = positions.get(to);
+    const y1 = fieldY(from,a.indexOf(pair)), y2 = fieldY(to,b.findIndex(field=>field.name===pair?.name));
+    const direction = x1 <= x2 ? 1 : -1;
+    const start = x1+(direction>0 ? tableWidth : 0), end = x2+(direction>0 ? 0 : tableWidth);
+    const mid = (start+end)/2;
+    const path = from === to ? "M"+start+","+y1+" h28 v25 h-28" : "M"+start+","+y1+" H"+mid+" V"+y2+" H"+end;
+    const xLeft = from === to ? start+14 : start+15*direction;
+    const xRight = from === to ? start+14 : end-20*direction;
+    svg.append(svgNode("path",{d:path,class:dashed ? "relation dashed" : "relation"}),
+      svgNode("text",{x:xLeft,y:y1-11,class:"cardinality"},left),
+      svgNode("text",{x:xRight,y:from===to ? y1+34 : y2-11,class:"cardinality"},right),
+      svgNode("text",{x:from===to ? start+35 : mid,y:Math.min(y1,y2)-26,class:"relation-label"},label));
+  }
+  for (const [id,fields] of entities) {
+    const x=positions.get(id);
+    const boxHeight=header+Math.max(1,fields.length)*rowHeight;
+    svg.append(svgNode("rect",{x,y:top,width:tableWidth,height:boxHeight,rx:5}),
+      svgNode("rect",{x,y:top,width:tableWidth,height:header,rx:5,class:"entity-title"}),
+      svgNode("text",{x:x+10,y:top+header/2,class:"name"},id));
+    fields.forEach(({name,type,keys},index)=>{
+      const y = fieldY(id,index);
+      if (index) svg.append(svgNode("path",{d:"M"+x+","+(y-rowHeight/2)+" h"+tableWidth}));
+      svg.append(svgNode("text",{x:x+10,y},name),svgNode("text",{x:x+fieldWidth,y},type));
+      if (keys.length) svg.append(svgNode("text",{x:x+fieldWidth+typeWidth,y,class:"key"},keys.join(", ")));
+    });
+  }
+  tree.append(style,svg);
+  frame.append(host);
+  return frame;
+}
+function parseClassDiagram(code) {
+  const input = code.split(/\r?\n/).map(line=>line.trim()).filter(line=>line && !line.startsWith("%%"));
+  if (input.shift() !== "classDiagram") return null;
+  const classes = new Map();
+  const relations = [];
+  let active = null;
+  function entry(id) {
+    if (!classes.has(id)) classes.set(id,{name:id,attributes:[],operations:[]});
+    return classes.get(id);
+  }
+  function member(target,value) {
+    const key = /\(.*\)/.test(value) ? "operations" : "attributes";
+    target[key].push(value);
+  }
+  for (const line of input) {
+    if (active) {
+      if (line === "}") { active = null; continue; }
+      if (/[{}]/.test(line)) return null;
+      member(active,line);
+      continue;
+    }
+    const declaration = line.match(/^class\s+([A-Za-z]\w*)(?:\["([^"]+)"\])?\s*(\{)?$/);
+    if (declaration) {
+      const item = entry(declaration[1]);
+      if (declaration[2]) item.name = declaration[2];
+      if (declaration[3]) active = item;
+      continue;
+    }
+    const attribute = line.match(/^([A-Za-z]\w*)\s*:\s*(.+)$/);
+    if (attribute) { member(entry(attribute[1]),attribute[2]); continue; }
+    const relation = line.match(/^([A-Za-z]\w*)\s*(?:"([^"]+)"\s*)?(-->|\.\.>|--)\s*(?:"([^"]+)"\s*)?([A-Za-z]\w*)(?:\s*:\s*(.+))?$/);
+    if (!relation) return null;
+    const [,from,left,arrow,right,to,label] = relation;
+    entry(from);
+    entry(to);
+    relations.push({from,to,left,right,label,dashed:arrow==="..>",arrowhead:arrow!=="--"});
+  }
+  return !active && classes.size ? {classes,relations} : null;
+}
+function renderClassDiagram({classes,relations}) {
+  const frame = node("div","","flowchart-frame");
+  frame.tabIndex = 0;
+  frame.setAttribute("role","img");
+  frame.setAttribute("aria-label",[
+    ...[...classes.values()].map(({name,attributes,operations})=>[name,...attributes,...operations].join("、")),
+    ...relations.map(({from,to,left,right,label})=>[classes.get(from).name,left,"から",classes.get(to).name,right,label].filter(Boolean).join(" "))
+  ].join("。"));
+  const host = node("div","","flowchart-canvas");
+  if (typeof host.attachShadow !== "function") return null;
+  const tree = host.attachShadow({mode:"open"});
+  const style = node("style",[
+    "svg{display:block;margin-inline:auto;user-select:none}",
+    "rect{fill:var(--paper);stroke:var(--line)}.class-title{fill:var(--soft)}",
+    "path{fill:none;stroke:var(--line)}.relation{stroke:var(--accent);stroke-width:1.5}.dashed{stroke-dasharray:6 4}",
+    "polygon{fill:var(--accent)}text{fill:var(--ink);font:var(--size) monospace;dominant-baseline:middle}",
+    ".name{font-family:sans-serif;font-weight:700;text-anchor:middle}",
+    ".relation-label,.multiplicity{text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}",
+    ".relation-label{font-family:sans-serif}.multiplicity{fill:var(--accent);font-weight:700}"
+  ].join("\n"));
+  const values = [...classes.values()];
+  const width = Math.max(184,...values.flatMap(item=>[...item.attributes,...item.operations].map(value=>value.length*9+22)));
+  const lineHeight = 22, titleHeight = 30, pad = 28, gapX = 130, gapY = 115;
+  const height = Math.max(...values.map(item=>titleHeight+lineHeight*(Math.max(1,item.attributes.length)+Math.max(1,item.operations.length))));
+  const count = classes.size;
+  const middleFirst = count > 1 && count%2===1;
+  const two = count > 1;
+  const canvasWidth = 2*pad+width+(two ? width+gapX : 0);
+  const canvasHeight = 2*pad+Math.ceil(count/2)*height+(Math.ceil(count/2)-1)*gapY;
+  const svg = svgNode("svg",{width:canvasWidth,height:canvasHeight,viewBox:"0 0 "+canvasWidth+" "+canvasHeight,"aria-hidden":"true"});
+  const boxes = new Map([...classes.keys()].map((id,index)=>{
+    if (middleFirst && index===0) return [id,{x:(canvasWidth-width)/2,y:pad}];
+    const slot = middleFirst ? index-1 : index;
+    return [id,{x:pad+(slot%2)*(width+gapX),y:pad+(Math.floor(slot/2)+(middleFirst?1:0))*(height+gapY)}];
+  }));
+  for (const {from,to,left,right,label,dashed,arrowhead} of relations) {
+    const a = boxes.get(from), b = boxes.get(to);
+    const sx = b.x >= a.x ? 1 : -1;
+    const sy = b.y >= a.y ? 1 : -1;
+    let start,end,guide1,guide2;
+    if (from === to) {
+      start=[a.x+width,a.y+height/2-8]; end=[a.x+width,a.y+height/2+8];
+      guide1=[start[0]+26,start[1]]; guide2=[end[0]+26,end[1]];
+    } else if (a.y === b.y) {
+      start=[a.x+(sx>0?width:0),a.y+height/2]; end=[b.x+(sx>0?0:width),b.y+height/2];
+      const mid=(start[0]+end[0])/2;
+      guide1=[mid,start[1]]; guide2=[mid,end[1]];
+    } else {
+      start=[a.x+width/2+sx*22,a.y+(sy>0?height:0)]; end=[b.x+width/2,b.y+(sy>0?0:height)];
+      const mid=(start[1]+end[1])/2;
+      guide1=[start[0],mid]; guide2=[end[0],mid];
+    }
+    svg.append(svgNode("path",{d:"M"+start+" C"+guide1+" "+guide2+" "+end,class:dashed?"relation dashed":"relation"}));
+    const norm = Math.hypot(end[0]-guide2[0],end[1]-guide2[1]) || 1;
+    const dx=(end[0]-guide2[0])/norm, dy=(end[1]-guide2[1])/norm;
+    if (arrowhead) svg.append(svgNode("polygon",{points:[end,[end[0]-8*dx-4*dy,end[1]-8*dy+4*dx],[end[0]-8*dx+4*dy,end[1]-8*dy-4*dx]].join(" ")}));
+    if (left) svg.append(svgNode("text",{x:start[0]+13*sx,y:start[1]-10,class:"multiplicity"},left));
+    if (right) svg.append(svgNode("text",{x:end[0]-15*dx+12*dy,y:end[1]-15*dy-10*dx,class:"multiplicity"},right));
+    if (label) {
+      const x=(start[0]+3*guide1[0]+3*guide2[0]+end[0])/8;
+      const y=(start[1]+3*guide1[1]+3*guide2[1]+end[1])/8-12;
+      svg.append(svgNode("text",{x,y,class:"relation-label"},label));
+    }
+  }
+  for (const [id,{name,attributes,operations}] of classes) {
+    const {x,y}=boxes.get(id);
+    const boundary=y+titleHeight+Math.max(1,attributes.length)*lineHeight;
+    svg.append(svgNode("rect",{x,y,width,height,rx:6}),svgNode("rect",{x,y,width,height:titleHeight,rx:6,class:"class-title"}),
+      svgNode("text",{x:x+width/2,y:y+titleHeight/2,class:"name"},name),svgNode("path",{d:"M"+x+","+boundary+" h"+width}));
+    attributes.forEach((item,index)=>svg.append(svgNode("text",{x:x+10,y:y+titleHeight+(index+.5)*lineHeight},item)));
+    operations.forEach((item,index)=>svg.append(svgNode("text",{x:x+10,y:boundary+(index+.5)*lineHeight},item)));
+  }
+  tree.append(style,svg);
+  frame.append(host);
+  return frame;
+}
+const fences = /^[ \t]*\x60{3}([a-z0-9_+-]*)[ \t]*\r?\n([\s\S]*?)^[ \t]*\x60{3}[ \t]*(?=\r?$)/gim;
+const wireframeLinks = new Map();
+const databaseSections = new Map();
+const databaseUsages = new Map();
+const referenceHeaders = ["参照元・反映先","DBの参照元"];
+function indexDatabaseSections() {
+  databaseSections.clear();
+  databaseUsages.clear();
+  for (const sheet of sheetViews) for (const section of sheet.sections) {
+    if (section.databaseTable) databaseSections.set(section.databaseTable,section.id);
+    const prose = [...section.body.matchAll(fences)].map(match=>[match.index,match.index+match[0].length]);
+    prose.push([section.body.length,section.body.length]);
+    let start = 0;
+    for (const [end,next] of prose) {
+      for (const {rows,header} of markdownTables(section.body,start,end)) {
+        const references = header.flatMap(({text},index)=>referenceHeaders.includes(text) ? [index] : []);
+        if (!references.length) continue;
+        for (const row of rows.slice(2)) {
+          const cells = markdownCells(row.text).cells;
+          const fields = new Set(references.flatMap(index=>[...(cells[index]?.text ?? "").matchAll(/\x60([A-Za-z_]\w*\.[A-Za-z_]\w*)\x60/g)].map(match=>match[1])));
+          const name = (cells[header[0].text === "項番" ? 1 : 0]?.text ?? "").replaceAll("\x60","");
+          for (const field of fields) {
+            if (!databaseUsages.has(field)) databaseUsages.set(field,[]);
+            databaseUsages.get(field).push({sectionId:section.id,offset:row.start,label:section.title+" ／ "+name});
+          }
+        }
+      }
+      start = next;
+    }
+  }
+}
+function parseWireframe(code) {
+  let data;
+  try { data = JSON.parse(code); } catch { return null; }
+  const hasLabel = item => typeof item?.label === "string" && item.label.trim();
+  const validField = field => hasLabel(field) && ["text","date","multiline","readonly"].includes(field.type ?? "text") &&
+    (field.value === undefined || typeof field.value === "string") &&
+    (field.required === undefined || typeof field.required === "boolean");
+  const validAction = action => hasLabel(action) && (action.primary === undefined || typeof action.primary === "boolean");
+  if (typeof data?.title !== "string" || !data.title.trim() || !Array.isArray(data.rows) || !data.rows.length ||
+      !data.rows.every(row => Array.isArray(row) && row.length && row.every(validField)) ||
+      (data.actions !== undefined && (!Array.isArray(data.actions) || !data.actions.every(validAction)))) return null;
+  return data;
+}
+function indexWireframeLinks() {
+  wireframeLinks.clear();
+  for (const sheet of sheetViews) for (const section of sheet.sections) {
+    for (const match of section.body.matchAll(fences)) {
+      if (match[1].toLowerCase() !== "wireframe") continue;
+      const layout = parseWireframe(match[2]);
+      const definition = layout?.definitionSectionId;
+      if (typeof definition !== "string") continue;
+      if (!wireframeLinks.has(definition)) wireframeLinks.set(definition,new Map());
+      const links = wireframeLinks.get(definition);
+      const numbers = [layout.titleNumber,...layout.rows.flat().map(field=>field.number),...(layout.actions ?? []).map(action=>action.number)];
+      for (const number of numbers) {
+        if (Number.isSafeInteger(number) && number > 0 && !links.has(number)) links.set(number,section.id);
+      }
+    }
+  }
+}
+function renderWireframe(layout) {
+  const frame = node("div","","wireframe-frame");
+  if (typeof frame.attachShadow !== "function") return null;
+  const actions = layout.actions ?? [];
+  const linked = typeof layout.definitionSectionId === "string";
+  frame.setAttribute("role",linked ? "group" : "img");
+  if (linked) frame.dataset.definitionSectionId = layout.definitionSectionId;
+  frame.setAttribute("aria-label",[layout.title,
+    "項目 " + layout.rows.flat().map(field => field.label).join("、"),
+    ...(actions.length ? ["ボタン " + actions.map(action => action.label).join("、")] : [])].join("。"));
+  // Draw in a shadow tree so review offsets still refer to the JSON source.
+  const drawing = frame.attachShadow({mode:"open"});
+  const css = node("style",[
+    "*{box-sizing:border-box} article{container-type:inline-size;color:var(--ink);font:inherit;line-height:1.5}",
+    "header{padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line);font-weight:700}",
+    ".fields{display:grid;gap:12px;padding:14px 16px}",
+    ".row{display:grid;grid-template-columns:repeat(var(--fields),minmax(0,1fr));gap:10px 14px}",
+    ".field{display:grid;gap:4px;align-content:start;min-width:0}",
+    ".label{font-weight:700;overflow-wrap:anywhere}",
+    ".item-number{display:inline-grid;place-items:center;border:0;line-height:inherit;min-width:1.6em;margin-inline-end:5px;padding:0 3px;border-radius:4px;background:var(--soft);color:var(--accent);font-weight:700}",
+    ".item-link{font:inherit;color:inherit;cursor:pointer;text-align:start}",
+    ".item-link:focus-visible,.item-link:hover{outline:1px solid var(--accent);outline-offset:2px}",
+    ".field.item-link,.title-link{padding:0;border:0;background:transparent}",
+    ".screen-item-flash{box-shadow:0 0 0 2px var(--accent);background:var(--soft)}",
+    ":host(.wireframe-zoom-preview) .wireframe-stage{display:grid;min-height:100%;align-items:safe center;justify-items:safe center}",
+    ".required{margin-inline-start:6px;color:var(--accent);font-weight:400}",
+    ".value{display:block;min-height:32px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper)}",
+    ".readonly{background:var(--bg)} .multiline{min-height:62px}",
+    ".date{display:flex;align-items:center;justify-content:space-between;gap:8px}",
+    ".calendar{flex:none;width:12px;height:11px;border:1px solid var(--muted);border-radius:2px}",
+    ".calendar::before{content:\"\";display:block;margin-top:2px;border-top:1px solid var(--muted)}",
+    "footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg)}",
+    ".action{padding:6px 12px;border:1px solid var(--line);border-radius:5px;background:var(--paper);font-weight:600}",
+    ".primary{background:var(--primary,#13645a);border-color:var(--primary,#13645a);color:white}",
+    "@container(max-width:390px){.row{grid-template-columns:1fr}}"
+  ].join("\n"));
+  function itemLabel(parent,number,label) {
+    if (Number.isSafeInteger(number) && number > 0) {
+      const badge = node(linked ? "button" : "span",String(number),linked ? "item-number item-link" : "item-number");
+      if (linked) {
+        badge.type = "button";
+        badge.dataset.screenItemNumber = number;
+        badge.title = "画面項目定義の " + number + " 番へ移動";
+        badge.setAttribute("aria-label",number+"番 "+label+" の画面項目定義へ移動");
+        badge.onclick = () => {
+          const dialog = $("diagramDialog");
+          const jump = () => jumpToScreenItem(layout.definitionSectionId,number);
+          if (!dialog.open) { jump(); return; }
+          dialog.addEventListener("close",jump,{once:true});
+          dialog.close();
+        };
+      }
+      parent.append(badge);
+    }
+    parent.append(node("span",label));
+  }
+  const screen = node("article","");
+  const fields = node("div","","fields");
+  for (const entries of layout.rows) {
+    const row = node("div","","row");
+    row.style.setProperty("--fields",entries.length);
+    for (const entry of entries) {
+      const field = node("div","","field");
+      const label = node("span","","label");
+      itemLabel(label,entry.number,entry.label);
+      if (entry.required) label.append(node("span","必須","required"));
+      const value = node("span","","value " + (entry.type ?? "text"));
+      value.append(node("span",entry.value ?? ""));
+      if (entry.type === "date") value.append(node("span","","calendar"));
+      field.append(label,value);
+      row.append(field);
+    }
+    fields.append(row);
+  }
+  const header = node("header","");
+  const title = node("span","","title-link");
+  itemLabel(title,layout.titleNumber,layout.title);
+  header.append(title);
+  screen.append(header,fields);
+  if (actions.length) {
+    const footer = node("footer","");
+    for (const action of actions) {
+      const control = node("span","",action.primary ? "action primary" : "action");
+      itemLabel(control,action.number,action.label);
+      footer.append(control);
+    }
+    screen.append(footer);
+  }
+  const stage = node("div","","wireframe-stage");
+  stage.append(screen);
+  drawing.append(css,stage);
+  return frame;
+}
+function parseUseCase(code) {
+  let data;
+  try { data = JSON.parse(code); } catch { return null; }
+  const validItems = list => Array.isArray(list) && list.length &&
+    list.every(item => typeof item?.id === "string" && item.id.trim() && typeof item.label === "string" && item.label.trim()) &&
+    new Set(list.map(item=>item.id)).size === list.length;
+  if (typeof data?.title !== "string" || !data.title.trim() || !validItems(data.actors) || !validItems(data.useCases) || !Array.isArray(data.links)) return null;
+  const actors = new Set(data.actors.map(item=>item.id));
+  const cases = new Set(data.useCases.map(item=>item.id));
+  return data.links.every(link=>actors.has(link?.actorId) && cases.has(link?.useCaseId)) ? data : null;
+}
+function renderUseCase(model) {
+  const frame = node("div","","flowchart-frame");
+  frame.tabIndex = 0;
+  frame.setAttribute("role","img");
+  const names = new Map(model.useCases.map(item=>[item.id,item.label]));
+  const permissions = model.actors.map(actor=>actor.label+"："+model.links.filter(link=>link.actorId===actor.id)
+    .map(link=>names.get(link.useCaseId)).join("、"));
+  frame.setAttribute("aria-label",[model.title,...permissions].join("。"));
+  const host = node("div","","flowchart-canvas");
+  if (typeof host.attachShadow !== "function") return null;
+  const tree = host.attachShadow({mode:"open"});
+  const style = node("style",[
+    "svg{display:block;margin-inline:auto;user-select:none}",
+    ".boundary{fill:var(--paper);stroke:var(--line);stroke-width:1.5}",
+    "ellipse{fill:var(--soft);stroke:var(--accent);stroke-width:1.4}",
+    ".association{stroke:var(--muted);stroke-width:1.3}",
+    ".actor{fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}",
+    "text{fill:var(--ink);font:600 calc(var(--size) + 2px) sans-serif;text-anchor:middle;dominant-baseline:middle}",
+    ".actor-label{font:600 var(--size) sans-serif}"
+  ].join("\n"));
+  const sides = Math.max(120,...model.actors.map(item=>[...item.label].length*15+26));
+  const center = Math.max(238,...model.useCases.map(item=>[...item.label].length*18+84));
+  const width = sides*2+center;
+  const height = Math.max(128+model.useCases.length*62,Math.ceil(model.actors.length/2)*98+40);
+  const svg = svgNode("svg",{width,height,viewBox:"0 0 "+width+" "+height,"aria-hidden":"true"});
+  const caseX = width/2, caseRadius = (center-58)/2;
+  const cases = new Map(model.useCases.map((item,index)=>[item.id,72+(height-90)*(index+.5)/model.useCases.length]));
+  const actors = new Map(model.actors.map((item,index)=>{
+    const left = index%2===0;
+    const count = Math.floor((model.actors.length+(left?1:0))/2);
+    const y = 24+(height-56)*(Math.floor(index/2)+.5)/count;
+    return [item.id,{left,x:left ? sides/2 : width-sides/2,y}];
+  }));
+  svg.append(svgNode("rect",{x:sides,y:16,width:center,height:height-32,rx:8,class:"boundary"}),
+    svgNode("text",{x:caseX,y:39},model.title));
+  for (const {actorId,useCaseId} of model.links) {
+    const {left,x,y} = actors.get(actorId);
+    const sign = left ? 1 : -1;
+    svg.append(svgNode("line",{x1:x+sign*17,y1:y-4,x2:caseX-sign*caseRadius,y2:cases.get(useCaseId),class:"association"}));
+  }
+  for (const item of model.useCases) {
+    const y = cases.get(item.id);
+    svg.append(svgNode("ellipse",{cx:caseX,cy:y,rx:caseRadius,ry:22}),svgNode("text",{x:caseX,y},item.label));
+  }
+  for (const item of model.actors) {
+    const {x,y} = actors.get(item.id);
+    const body = "M"+x+","+(y-15)+" V"+(y+12)+" m-14,-16 h28 M"+x+","+(y+12)+" l-10,15 M"+x+","+(y+12)+" l10,15";
+    svg.append(svgNode("circle",{cx:x,cy:y-22,r:7,class:"actor"}),svgNode("path",{d:body,class:"actor"}),
+      svgNode("text",{x,y:y+42,class:"actor-label"},item.label));
+  }
+  tree.append(style,svg);
+  frame.append(host);
+  return frame;
+}
+function parseActivity(code) {
+  let model;
+  try { model = JSON.parse(code); } catch { return null; }
+  const validItems = list => Array.isArray(list) && list.length &&
+    list.every(item=>typeof item?.id==="string" && item.id.trim() && typeof item.label==="string" && item.label.trim()) &&
+    new Set(list.map(item=>item.id)).size === list.length;
+  if (!validItems(model?.lanes) || !validItems(model.steps) || !Array.isArray(model.links)) return null;
+  const lanes = new Set(model.lanes.map(lane=>lane.id));
+  const steps = new Set(model.steps.map(step=>step.id));
+  if (!model.steps.every(step=>lanes.has(step.laneId) && (step.kind===undefined || step.kind==="decision"))) return null;
+  return model.links.every(link=>steps.has(link?.from) && steps.has(link?.to) &&
+    (link.label===undefined || typeof link.label==="string")) ? model : null;
+}
+function renderActivity({lanes,steps,links}) {
+  const frame = node("div","","flowchart-frame");
+  frame.tabIndex = 0;
+  frame.setAttribute("role","img");
+  const laneNames = new Map(lanes.map(({id,label})=>[id,label]));
+  const stepNames = new Map(steps.map(({id,label})=>[id,label]));
+  frame.setAttribute("aria-label",[
+    ...steps.map(({laneId,label})=>laneNames.get(laneId)+"："+label),
+    ...links.filter(link=>link.label).map(({from,to,label})=>stepNames.get(from)+" から "+stepNames.get(to)+"（"+label+"）")
+  ].join("。"));
+  const host = node("div","","flowchart-canvas");
+  if (typeof host.attachShadow !== "function") return null;
+  const tree = host.attachShadow({mode:"open"});
+  const style = node("style",[
+    "svg{display:block;margin-inline:auto;user-select:none}",
+    ".lane{fill:var(--paper);stroke:var(--line)}.lane.alt{fill:var(--bg)}.lane-heading{fill:var(--soft);stroke:var(--line)}",
+    ".activity{fill:var(--paper);stroke:var(--accent);stroke-width:1.4}.decision{fill:var(--soft)}",
+    "path{fill:none;stroke:var(--accent);stroke-width:1.4}.arrow{fill:var(--accent)}",
+    "text{fill:var(--ink);font:600 calc(var(--size) + 2px) sans-serif;text-anchor:middle;dominant-baseline:middle}",
+    ".edge-label{font:400 var(--size) sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}"
+  ].join("\n"));
+  const boxWidth = Math.max(144,...steps.map(step=>[...step.label].length*15+36));
+  const laneWidth = Math.max(boxWidth+92,...lanes.map(lane=>[...lane.label].length*18+24));
+  const pad = 16, heading = 34, half = 21, stepGap = 82;
+  const width = 2*pad+laneWidth*lanes.length;
+  const height = 2*pad+heading+steps.length*stepGap;
+  const svg = svgNode("svg",{width,height,viewBox:"0 0 "+width+" "+height,"aria-hidden":"true"});
+  const laneX = new Map(lanes.map((lane,index)=>[lane.id,pad+index*laneWidth]));
+  const positions = new Map(steps.map((step,index)=>[step.id,{index,x:laneX.get(step.laneId)+laneWidth/2,y:pad+heading+(index+.5)*stepGap}]));
+  lanes.forEach(({id,label},index)=>{
+    const x = laneX.get(id);
+    svg.append(svgNode("rect",{x,y:pad,width:laneWidth,height:height-2*pad,class:index%2 ? "lane alt" : "lane"}),
+      svgNode("rect",{x,y:pad,width:laneWidth,height:heading,class:"lane-heading"}),
+      svgNode("text",{x:x+laneWidth/2,y:pad+heading/2},label));
+  });
+  for (const {from,to,label} of links) {
+    const a=positions.get(from), b=positions.get(to);
+    const backward = b.index <= a.index;
+    let start,guide1,guide2,end;
+    if (backward) {
+      const edge = Math.max(a.x,b.x)+boxWidth/2+38;
+      start=[a.x+boxWidth/2,a.y]; end=[b.x+boxWidth/2,b.y-(from===to ? 12 : 0)];
+      guide1=[edge,a.y]; guide2=[edge,end[1]];
+    } else {
+      start=[a.x,a.y+half]; end=[b.x,b.y-half];
+      const mid = (start[1]+end[1])/2;
+      guide1=[a.x,mid]; guide2=[b.x,mid];
+    }
+    svg.append(svgNode("path",{d:"M"+start+" C"+guide1+" "+guide2+" "+end,class:"transition"}));
+    const length = Math.hypot(end[0]-guide2[0],end[1]-guide2[1]) || 1;
+    const dx=(end[0]-guide2[0])/length, dy=(end[1]-guide2[1])/length;
+    svg.append(svgNode("polygon",{points:[end,[end[0]-8*dx-4*dy,end[1]-8*dy+4*dx],[end[0]-8*dx+4*dy,end[1]-8*dy-4*dx]].join(" "),class:"arrow"}));
+    if (label) {
+      const x=(start[0]+3*guide1[0]+3*guide2[0]+end[0])/8;
+      const y=(start[1]+3*guide1[1]+3*guide2[1]+end[1])/8;
+      svg.append(svgNode("text",{x:backward ? x-38 : x,y:y-9,class:"edge-label"},label));
+    }
+  }
+  for (const step of steps) {
+    const {x,y} = positions.get(step.id);
+    const shape = step.kind === "decision" ? svgNode("polygon",{class:"activity decision",
+      points:[[x,y-half],[x+boxWidth/2,y],[x,y+half],[x-boxWidth/2,y]].join(" ")}) :
+      svgNode("rect",{x:x-boxWidth/2,y:y-half,width:boxWidth,height:half*2,rx:7,class:"activity"});
+    svg.append(shape,svgNode("text",{x,y},step.label));
+  }
+  tree.append(style,svg);
+  frame.append(host);
+  return frame;
+}
+function componentGraph(data) {
+  if (!Array.isArray(data?.components) || !data.components.length || !Array.isArray(data.links)) return null;
+  const labels = new Map();
+  const components = new Map();
+  for (const item of data.components) {
+    if (typeof item?.id !== "string" || !item.id.trim() || labels.has(item.id) ||
+        typeof item.label !== "string" || !item.label.trim() || !["component","database"].includes(item.kind ?? "component")) return null;
+    labels.set(item.id,item.label);
+    components.set(item.id,item.kind ?? "component");
+  }
+  const edges = [];
+  for (const link of data.links) {
+    if (!labels.has(link?.from) || !labels.has(link?.to) || (link.label !== undefined && typeof link.label !== "string")) return null;
+    edges.push({from:link.from,to:link.to,label:link.label ?? ""});
+  }
+  return {horizontal:true,labels,edges,components,diamonds:new Set()};
+}
+function parseComponents(code) {
+  try { return componentGraph(JSON.parse(code)); } catch { return null; }
+}
+function parseDeployment(code) {
+  let data;
+  try { data = JSON.parse(code); } catch { return null; }
+  if (!Array.isArray(data?.nodes) || !data.nodes.every(item => Array.isArray(item?.runs) && item.runs.length &&
+      item.runs.every(name => typeof name === "string" && name.trim()))) return null;
+  const graph = componentGraph({components:data.nodes,links:data.links});
+  return graph ? {...graph,deployments:new Map(data.nodes.map(({id,runs})=>[id,runs]))} : null;
+}
+function renderBodyDiagram(language,code) {
+  if (language === "mermaid") {
+    const classes = parseClassDiagram(code);
+    if (classes) return renderClassDiagram(classes);
+    const states = parseStateDiagram(code);
+    if (states) return renderFlowchart(states);
+    const entityDiagram = parseEntityDiagram(code);
+    if (entityDiagram) return renderEntityDiagram(entityDiagram);
+    const sequence = parseSequence(code);
+    if (sequence) return renderSequence(sequence);
+    const graph = parseFlowchart(code);
+    return graph ? renderFlowchart(graph) : null;
+  }
+  if (language === "deployment") {
+    const model = parseDeployment(code);
+    return model ? renderFlowchart(model) : null;
+  }
+  if (language === "component") {
+    const model = parseComponents(code);
+    return model ? renderFlowchart(model) : null;
+  }
+  if (language === "activity") {
+    const model = parseActivity(code);
+    return model ? renderActivity(model) : null;
+  }
+  if (language === "usecase") {
+    const model = parseUseCase(code);
+    return model ? renderUseCase(model) : null;
+  }
+  if (language === "wireframe") {
+    const layout = parseWireframe(code);
+    return layout ? renderWireframe(layout) : null;
+  }
+  return null;
+}
+function* markdownTables(body,start,end) {
+  const lines = [...body.slice(start,end).matchAll(/[^\n]*(?:\n|$)/g)].filter(match => match[0].length).map(match => ({
+    text:match[0].replace(/\r?\n$/,""),start:start + match.index,end:start + match.index + match[0].length
+  }));
+  let index = 0;
+  while (index + 1 < lines.length) {
+    const first = lines[index];
+    const header = markdownCells(first.text);
+    const divider = markdownCells(lines[index + 1].text);
+    if (!header.hasPipe || header.cells.length !== divider.cells.length || /^ {4}|^\t/.test(first.text) ||
+        !divider.cells.every(cell => /^:?-+:?$/.test(cell.text))) {
+      index++;
+      continue;
+    }
+    const alignments = divider.cells.map(({text}) => text.endsWith(":") ?
+      (text.startsWith(":") ? "align-center" : "align-right") : "align-left");
+    let next = index + 2;
+    while (next < lines.length && lines[next].text.trim() &&
+           !/^ {0,3}(?:>|#{1,6}(?:\s|$)|(?:[-+*]|\d+[.)])[ \t]|(?:[-*_][ \t]*){3,}$)/.test(lines[next].text)) next++;
+    yield {rows:lines.slice(index,next),header:header.cells,alignments};
+    index = next;
+  }
+}
+function enableDiagramPan(preview) {
+  let drag = null;
+  preview.onpointerdown = event => {
+    if (event.pointerType !== "mouse" || event.button !== 0 || !event.isPrimary ||
+        event.composedPath().some(item => item.tagName === "BUTTON")) return;
+    if (preview.scrollWidth <= preview.clientWidth && preview.scrollHeight <= preview.clientHeight) return;
+    const bounds = preview.getBoundingClientRect();
+    if (event.clientX >= bounds.left + preview.clientLeft + preview.clientWidth ||
+        event.clientY >= bounds.top + preview.clientTop + preview.clientHeight) return;
+    drag = {id:event.pointerId,x:event.clientX,y:event.clientY,left:preview.scrollLeft,top:preview.scrollTop};
+    preview.setPointerCapture(event.pointerId);
+    preview.dataset.panning = "";
+  };
+  preview.onpointermove = event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    preview.scrollLeft = drag.left + drag.x - event.clientX;
+    preview.scrollTop = drag.top + drag.y - event.clientY;
+  };
+  preview.onlostpointercapture = () => {
+    drag = null;
+    delete preview.dataset.panning;
+  };
+}
+const diagramModels = new WeakMap();
+function mountDiagramPreview({frame,title,language,code}) {
+  const preview = renderBodyDiagram(language,code);
+  if (!preview) return () => {};
+  enableDiagramPan(preview);
+  const svg = preview.querySelector(".flowchart-canvas")?.shadowRoot?.querySelector("svg");
+  const wireframe = language === "wireframe" ? preview.shadowRoot?.querySelector("article") : null;
+  const graphic = svg ?? wireframe;
+  let dimensions = svg && ["width","height"].map(axis => [axis,Number(svg.getAttribute(axis))]);
+  if (wireframe) {
+    preview.classList.add("wireframe-zoom-preview");
+    wireframe.style.width = Math.max(1,frame.clientWidth) + "px";
+  }
+  const minus = $("diagramZoomOut"), plus = $("diagramZoomIn");
+  const fitButton = $("diagramFit");
+  let zoom = 100;
+  let zoomFloor = 50;
+  let fitMode = false;
+  function setFitMode(active) {
+    fitMode = active;
+    fitButton.setAttribute("aria-pressed",String(active));
+  }
+  setFitMode(false);
+  function setZoom(next,anchor) {
+    const ratio = next / zoom;
+    const viewport = preview.getBoundingClientRect();
+    const x = anchor?.x ?? viewport.left + preview.clientWidth / 2;
+    const y = anchor?.y ?? viewport.top + preview.clientHeight / 2;
+    const previous = graphic?.getBoundingClientRect();
+    const left = preview.scrollLeft;
+    const top = preview.scrollTop;
+    zoom = next;
+    if (svg) {
+      for (const [axis,length] of dimensions) if (length > 0) svg.setAttribute(axis,Math.round(length*zoom/100));
+    } else {
+      (wireframe ?? preview).style.zoom = zoom/100;
+    }
+    if (previous?.width && previous?.height) {
+      const current = graphic.getBoundingClientRect();
+      preview.scrollLeft += current.left + (x-previous.left)*current.width/previous.width - x;
+      preview.scrollTop += current.top + (y-previous.top)*current.height/previous.height - y;
+    } else if (preview.clientWidth && preview.clientHeight) {
+      preview.scrollLeft = (left+x-viewport.left)*ratio - (x-viewport.left);
+      preview.scrollTop = (top+y-viewport.top)*ratio - (y-viewport.top);
+    }
+    $("diagramZoomValue").textContent = zoom + "%";
+    minus.disabled = zoom <= zoomFloor;
+    plus.disabled = zoom === 300;
+  }
+  function adjustZoom(change,anchor) {
+    const next = Math.max(zoomFloor,Math.min(300,zoom+change));
+    if (next === zoom) return;
+    setFitMode(false);
+    setZoom(next,anchor);
+  }
+  minus.onclick = () => adjustZoom(-25);
+  plus.onclick = () => adjustZoom(25);
+  preview.addEventListener("wheel",event => {
+    if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    const change = event.deltaY < 0 ? 25 : -25;
+    adjustZoom(change,{x:event.clientX,y:event.clientY});
+  },{passive:false});
+  fitButton.disabled = !graphic;
+  function fitDiagram() {
+    if (!dimensions) return;
+    const [,width] = dimensions[0];
+    const [,height] = dimensions[1];
+    if (!width || !height) return;
+    const ratio = Math.min((preview.clientWidth-4)/width,(preview.clientHeight-4)/height);
+    if (ratio <= 0) return;
+    const fitted = Math.min(300,Math.floor(ratio*1000)/10);
+    if (fitted <= 0) return;
+    setFitMode(true);
+    zoomFloor = Math.min(50,fitted);
+    setZoom(fitted);
+    minus.disabled = zoom <= zoomFloor;
+    preview.scrollLeft = 0;
+    preview.scrollTop = 0;
+  }
+  fitButton.onclick = fitDiagram;
+  preview.addEventListener("dblclick",event => {
+    if (event.composedPath().some(item => item.tagName === "BUTTON")) return;
+    event.preventDefault();
+    fitDiagram();
+  });
+  const resize = new ResizeObserver(() => { if (fitMode) fitDiagram(); });
+  $("diagramTitle").textContent = title;
+  $("diagramPreview").replaceChildren(preview);
+  if (wireframe) {
+    const bounds = wireframe.getBoundingClientRect();
+    dimensions = [["width",bounds.width],["height",bounds.height]];
+  }
+  if (fitButton.disabled) setZoom(100);
+  else {
+    fitDiagram();
+    resize.observe(preview);
+  }
+  return () => {
+    resize.disconnect();
+    minus.onclick = plus.onclick = fitButton.onclick = null;
+  };
+}
+function openDiagramGallery(frame) {
+  const dialog = $("diagramDialog");
+  if (dialog.open) return;
+  const diagrams = [...contentPane.querySelectorAll(".zoomable-diagram")].map(item => diagramModels.get(item)).filter(Boolean);
+  let index = diagrams.findIndex(item => item.frame === frame);
+  if (index < 0) return;
+  const previous = $("diagramPrevious"), next = $("diagramNext");
+  const position = $("diagramPosition");
+  previous.hidden = position.hidden = next.hidden = diagrams.length < 2;
+  const before = {top:contentPane.scrollTop,left:contentPane.scrollLeft,diagramX:frame.scrollLeft,diagramY:frame.scrollTop};
+  let unmount = () => {};
+  function show() {
+    unmount();
+    unmount = mountDiagramPreview(diagrams[index]);
+    previous.disabled = index === 0;
+    next.disabled = index === diagrams.length-1;
+    position.textContent = (index + 1) + " / " + diagrams.length;
+  }
+  previous.onclick = () => { if (index > 0) { index--; show(); } };
+  next.onclick = () => { if (index < diagrams.length-1) { index++; show(); } };
+  function handleDiagramKey(event) {
+    if (!dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    let button;
+    if (event.key === "+" || event.key === "＋") button = $("diagramZoomIn");
+    else if (["-","−","－"].includes(event.key)) button = $("diagramZoomOut");
+    else if (!event.shiftKey && diagrams.length > 1) {
+      if (event.key === "ArrowLeft") button = previous;
+      if (event.key === "ArrowRight") button = next;
+    }
+    if (!button) return;
+    event.preventDefault();
+    button.click();
+  }
+  document.addEventListener("keydown",handleDiagramKey,true);
+  dialog.addEventListener("close",() => {
+    unmount();
+    document.removeEventListener("keydown",handleDiagramKey,true);
+    previous.onclick = next.onclick = null;
+    $("diagramPreview").replaceChildren();
+    if (!frame.isConnected) return;
+    frame.focus({preventScroll:true});
+    contentPane.scrollTop = before.top;
+    contentPane.scrollLeft = before.left;
+    frame.scrollLeft = before.diagramX;
+    frame.scrollTop = before.diagramY;
+  },{once:true});
+  dialog.showModal();
+  show();
+}
+function enableDiagramZoom(frame,title,language,code) {
+  frame.classList.add("zoomable-diagram");
+  if (language !== "wireframe") frame.setAttribute("role","button");
+  frame.setAttribute("aria-haspopup","dialog");
+  frame.setAttribute("aria-label",title+"を拡大表示");
+  frame.tabIndex = 0;
+  frame.title = "クリックして拡大表示";
+  diagramModels.set(frame,{frame,title,language,code});
+  frame.onclick = event => {
+    if (!event.composedPath().some(item => item.tagName === "BUTTON")) openDiagramGallery(frame);
+  };
+  frame.onkeydown = event => {
+    if (event.composedPath()[0] !== frame || !["Enter"," "].includes(event.key)) return;
+    event.preventDefault();
+    openDiagramGallery(frame);
+  };
+}
+function paint(el, section) {
+  const styles = Object.hasOwn(state.styles,section.id) ? state.styles[section.id] : {};
+  const linked = visibleReviewComments().filter(comment => comment.targetId === section.id && matchesQuote(comment.range,section.body));
+  const boundaries = [
+    ...Object.values(styles).flatMap(ranges => ranges.flatMap(range => [range.start,range.end])),
+    ...linked.flatMap(({range}) => [range.start,range.end])
+  ];
+  function appendStyledText(parent,start,end) {
+    const points = [...new Set([start,end,...boundaries.filter(point => point > start && point < end)])].sort((a,b)=>a-b);
+    points.slice(0,-1).forEach((from,index) => {
+      const to = points[index+1];
+      const span = node("span",section.body.slice(from,to));
+      for (const [property,ranges] of Object.entries(styles)) {
+        const range = ranges.find(range => range.start <= from && range.end >= to);
+        if (range) span.style[property] = property === "color" ? "var(--review-red)" : "var(--review-background)";
+      }
+      const comments = linked.filter(({range}) => range.start <= from && range.end >= to);
+      if (comments.length) {
+        span.className = "review-linked-text";
+        span.setAttribute("role","link");
+        span.tabIndex = 0;
+        span.title = comments.length === 1 ? "指摘カードへ移動" : comments.length + "件の指摘カードを順に表示";
+        span.onclick = () => {
+          if (window.getSelection().isCollapsed) followReviewLink(comments);
+        };
+        span.onkeydown = event => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          followReviewLink(comments);
+        };
+      }
+      parent.append(span);
+    });
+  }
+  // Keep hidden source delimiters in the DOM for the original selection offsets.
+  function appendDelimiter(parent,text) {
+    if (!text) return;
+    const delimiter = node("span",text);
+    delimiter.hidden = true;
+    parent.append(delimiter);
+  }
+  function appendInline(parent,start,end,tableCell = false,databaseReference = false) {
+    function appendText(element,from,to) {
+      let cursor = from;
+      if (tableCell) {
+        for (const match of section.body.slice(from,to).matchAll(/\\[\\|]/g)) {
+          if (!match[0].endsWith("|")) continue;
+          const escape = from + match.index;
+          appendStyledText(element,cursor,escape);
+          appendDelimiter(element,section.body[escape]);
+          cursor = escape + 1;
+        }
+      }
+      appendStyledText(element,cursor,to);
+    }
+    let cursor = start;
+    for (const match of section.body.slice(start,end).matchAll(/(?<!\x60)\x60([^\x60]+)\x60(?!\x60)|\[([^\[\]\r\n]+)\]\(#section-([A-Za-z][A-Za-z0-9_-]*)(?::([^()\r\n]+))?\)/g)) {
+      const open = start + match.index;
+      const close = open + match[0].length - 1;
+      appendText(parent,cursor,open);
+      if (match[3]) {
+        const destination = findSection(match[3]);
+        if (destination) {
+          const labelEnd = open + 1 + match[2].length;
+          appendDelimiter(parent,section.body[open]);
+          const link = node("a","","definition-item-link");
+          link.href = sectionHash(destination.id);
+          link.title = match[4] ? destination.title + " ／ " + match[4] : destination.title;
+          link.onclick = event => {
+            event.preventDefault();
+            jumpToSection(destination.id,match[4]);
+          };
+          appendInline(link,open + 1,labelEnd,tableCell);
+          parent.append(link);
+          appendDelimiter(parent,section.body.slice(labelEnd,close + 1));
+        } else {
+          appendText(parent,open,close + 1);
+        }
+        cursor = close + 1;
+        continue;
+      }
+      appendDelimiter(parent,section.body[open]);
+      const code = node("code","","inline-code");
+      appendText(code,open + 1,close);
+      const reference = databaseReference && match[1].match(/^([A-Za-z_]\w*)\.([A-Za-z_]\w*)$/);
+      if (reference && databaseSections.has(reference[1])) {
+        const link = node("button","","definition-item-link");
+        link.type = "button";
+        link.title = reference[0] + " のDB定義へ移動";
+        link.onclick = () => jumpToDatabaseColumn(reference[1],reference[2]);
+        link.append(code);
+        parent.append(link);
+      } else {
+        parent.append(code);
+      }
+      appendDelimiter(parent,section.body[close]);
+      cursor = close + 1;
+    }
+    appendText(parent,cursor,end);
+  }
+  if (el.dataset.bodyStart !== undefined) {
+    el.replaceChildren();
+    appendInline(el,Number(el.dataset.bodyStart),Number(el.dataset.bodyEnd));
+    return;
+  }
+  function appendTextBlock(start,end) {
+    const chunk = section.body.slice(start,end);
+    const leading = chunk.match(/^(?:\r?\n)*/)[0];
+    const trailing = chunk.slice(leading.length).match(/(?:\r?\n)*$/)[0];
+    appendDelimiter(el,leading);
+    const text = chunk.slice(leading.length,chunk.length - trailing.length);
+    if (text) appendParagraphs(text,start + leading.length);
+    appendDelimiter(el,trailing);
+  }
+  function appendTable(lines,header,alignments) {
+    const wrap = node("div","","markdown-table-wrap");
+    wrap.tabIndex = 0;
+    wrap.setAttribute("role","region");
+    wrap.setAttribute("aria-label","表");
+    const table = node("table","","markdown-table");
+    table.dataset.tableKey = section.id + ":" + lines[0].start;
+    const columns = node("colgroup","");
+    columns.append(...alignments.map(() => node("col","")));
+    table.append(columns);
+    const head = node("thead","");
+    const body = node("tbody","");
+    const numberedItems = header[0]?.text === "項番";
+    const itemNameIndex = numberedItems ? header.findIndex(({text}) => text === "項目名") : -1;
+    const databaseColumns = section.databaseTable && header[0]?.text === "項目";
+    const hasReferences = header.some(({text})=>referenceHeaders.includes(text));
+    function appendRow(parent,line,cells,heading) {
+      const row = node("tr","");
+      if (!heading && cells[0]?.text) row.dataset.tableRowLabel = cells[0].text.replace(/^\x60([^\x60]+)\x60$/,"$1");
+      if (!heading && hasReferences) {
+        row.dataset.referenceRow = line.start;
+        row.tabIndex = -1;
+      }
+      const itemNumber = cells[0]?.text;
+      const column = databaseColumns && itemNumber?.match(/^\x60?([A-Za-z_]\w*)\x60?$/)?.[1];
+      if (!heading && column) {
+        row.dataset.databaseColumn = column;
+        row.tabIndex = -1;
+      }
+      if (!heading && numberedItems && /^[1-9]\d*$/.test(itemNumber ?? "")) {
+        row.dataset.itemNumber = itemNumber;
+        row.tabIndex = -1;
+      }
+      let cursor = line.start;
+      alignments.forEach((alignment,index) => {
+        const cell = node(heading ? "th" : "td","",alignment);
+        if (heading) cell.scope = "col";
+        const value = cells[index];
+        if (value) {
+          const start = line.start + value.start;
+          appendDelimiter(cell,section.body.slice(cursor,start));
+          cursor = line.start + value.end;
+          const number = Number(itemNumber);
+          const dbKey = section.databaseTable + "." + column;
+          const event = !heading && index === itemNameIndex && sectionsForPage("events").find(({screenItem}) =>
+            screenItem?.sectionId === section.id && String(screenItem.number) === itemNumber);
+          if (event) {
+            const link = node("button","","definition-item-link");
+            link.type = "button";
+            link.title = event.title + " へ移動";
+            link.onclick = () => jumpToSection(event.id);
+            appendInline(link,start,cursor,true);
+            cell.append(link);
+          } else if (!heading && column && index === 0 && databaseUsages.has(dbKey)) {
+            const link = node("button","","definition-item-link");
+            link.type = "button";
+            link.title = "このDB項目を使う画面項目を表示";
+            link.onclick = () => showDatabaseUsages(dbKey);
+            appendInline(link,start,cursor,true);
+            cell.append(link);
+          } else if (!heading && numberedItems && index === 0 && wireframeLinks.get(section.id)?.has(number)) {
+            const link = node("button","","definition-item-link");
+            link.type = "button";
+            link.title = "画面レイアウトの " + number + " 番へ移動";
+            link.onclick = () => jumpToWireframe(section.id,number);
+            appendInline(link,start,cursor,true);
+            cell.append(link);
+          } else {
+            appendInline(cell,start,cursor,true,!heading && referenceHeaders.includes(header[index]?.text));
+          }
+        }
+        if (index === alignments.length - 1) appendDelimiter(cell,section.body.slice(cursor,line.end));
+        if (heading) appendTableColumnGrip(cell,table,index,cells[index]?.text || (index + 1) + "列目");
+        row.append(cell);
+      });
+      parent.append(row);
+    }
+    appendRow(head,lines[0],header,true);
+    const rule = node("tr","");
+    rule.hidden = true;
+    const rawRule = node("td",section.body.slice(lines[1].start,lines[1].end));
+    rawRule.colSpan = alignments.length;
+    rule.append(rawRule);
+    head.append(rule);
+    table.append(head);
+    if (lines.length > 2) {
+      for (const line of lines.slice(2)) appendRow(body,line,markdownCells(line.text).cells,false);
+      table.append(body);
+    }
+    wrap.append(table);
+    el.append(wrap);
+    const widths = tableColumnWidths.get(table.dataset.tableKey);
+    if (widths) applyTableWidths(table,widths);
+  }
+  function appendProse(start,end) {
+    let cursor = start;
+    for (const {rows,header,alignments} of markdownTables(section.body,start,end)) {
+      appendTextBlock(cursor,rows[0].start);
+      appendTable(rows,header,alignments);
+      cursor = rows.at(-1).end;
+    }
+    appendTextBlock(cursor,end);
+  }
+  function appendParagraphs(text,start) {
+    const stepLinks = new Map();
+    function addStepLink(step,entry) {
+      if (!stepLinks.has(step)) stepLinks.set(step,[]);
+      stepLinks.get(step).push(entry);
+    }
+    for (const {sectionId,step} of section.relatedSections ?? []) addStepLink(step,findSection(sectionId));
+    for (const ref of section.relatedTableRows ?? []) {
+      if (ref.step !== undefined) addStepLink(ref.step,tableRowJumpEntry(ref));
+    }
+    if (section.eventLinkStep !== undefined) {
+      for (const event of actionEvents(section.id)) addStepLink(section.eventLinkStep,event);
+    }
+    const tabIndexFor = entry => sheetViews.findIndex(sheet => sheet.sections.some(item => item.id === entry.id));
+    for (const links of stepLinks.values()) links.sort((a,b) => tabIndexFor(a) - tabIndexFor(b));
+    let offset = start;
+    const paragraphs = text.split(/((?:\r?\n){2,})/);
+    for (let index = 0; index < paragraphs.length; index += 2) {
+      const paragraph = node("div","","section-paragraph");
+      const lines = paragraphs[index].split(/(\r?\n)/);
+      for (let row = 0; row < lines.length; row += 2) {
+        const line = lines[row];
+        const list = line.match(/^( *)([ \t]*(?:[・•][ \t]*|(?:[-*+]|[0-9０-９]+(?:\.[0-9０-９]+)+\.?|[0-9０-９]+[.)．）])[ \t]+))(?=\S)/);
+        const element = node("div","",list ? "section-line section-list-item" : "section-line");
+        const end = offset + line.length;
+        if (list) {
+          const [,indent,marker] = list;
+          const depth = Math.floor(indent.length / 2);
+          element.style.setProperty('--list-depth',depth);
+          const markerStart = offset + indent.length;
+          const textStart = markerStart + marker.length;
+          const prefix = node("span","");
+          const body = node("span","");
+          appendDelimiter(element,indent);
+          if (/^[・•*+-]/.test(marker.trimStart())) {
+            prefix.className = 'section-list-marker';
+            const markers = ['●','○','▪'];
+            prefix.dataset.marker = markers[depth % markers.length];
+            appendDelimiter(prefix,marker);
+          } else {
+            appendStyledText(prefix,markerStart,textStart);
+          }
+          appendInline(body,textStart,end);
+          const step = marker.trim().replace(/[.)．）]$/,"");
+          for (const entry of stepLinks.get(step) ?? []) {
+            const link = sectionJumpButton(entry);
+            // Keep generated labels out of the source text used for selection offsets.
+            link.replaceChildren();
+            link.classList.add("step-link");
+            const tabTitle = sheetViews[tabIndexFor(entry)].title;
+            link.dataset.tab = tabTitle;
+            link.dataset.label = entry.title;
+            link.setAttribute("aria-label",tabTitle + " " + entry.title);
+            body.append(link);
+          }
+          element.append(prefix,body);
+        } else {
+          appendInline(element,offset,end);
+        }
+        const newline = lines[row+1] ?? "";
+        appendDelimiter(element,newline);
+        paragraph.append(element);
+        offset = end + newline.length;
+      }
+      const separator = paragraphs[index+1] ?? "";
+      appendDelimiter(paragraph,separator);
+      offset += separator.length;
+      el.append(paragraph);
+    }
+  }
+  function appendCode(start,end,language) {
+    const pre = node("pre","","code-block");
+    pre.tabIndex = 0;
+    const code = node("code","");
+    let cursor = start;
+    if (language.toLowerCase() === "sql") {
+      const tokens = /(?<comment>--[^\r\n]*|\/\*[\s\S]*?\*\/)|(?<string>'(?:''|[^'])*'|"(?:\"\"|[^"])*")|(?<number>\b\d+(?:\.\d+)?\b)|(?<keyword>\b(?:SELECT|DISTINCT|FROM|AS|WHERE|AND|OR|NOT|IS|NULL|IN|LIKE|BETWEEN|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|ALTER|DROP|TABLE|CASE|WHEN|THEN|ELSE|END|WITH|UNION|COUNT|SUM|TRUE|FALSE)\b)/gi;
+      for (const match of section.body.slice(start,end).matchAll(tokens)) {
+        const from = start + match.index;
+        const to = from + match[0].length;
+        appendStyledText(code,cursor,from);
+        const kind = Object.keys(match.groups).find(key => match.groups[key] !== undefined);
+        const token = node("span","","code-" + kind);
+        appendStyledText(token,from,to);
+        code.append(token);
+        cursor = to;
+      }
+    }
+    appendStyledText(code,cursor,end);
+    pre.append(code);
+    const frame = node("div","","code-frame");
+    const copy = node("button","","code-copy");
+    copy.type = "button";
+    copy.setAttribute("aria-label","コードをコピー");
+    copy.title = "コードをコピー";
+    copy.append($("codeCopyIcon").content.cloneNode(true));
+    let resetIcon;
+    copy.onclick = async () => {
+      const status = $("codeCopyStatus");
+      status.textContent = "";
+      const copied = await copyText(code,status);
+      copy.dataset.copied = String(copied);
+      copy.title = copied ? "コードをコピー" : status.textContent;
+      clearTimeout(resetIcon);
+      if (copied) resetIcon = setTimeout(() => {
+        copy.dataset.copied = "false";
+        copy.title = "コードをコピー";
+      },1800);
+    };
+    frame.append(pre,copy);
+    el.append(frame);
+  }
+  el.replaceChildren();
+  let cursor = 0;
+  for (const match of section.body.matchAll(fences)) {
+    const start = match.index;
+    const codeStart = start + match[0].indexOf("\n") + 1;
+    const codeEnd = codeStart + match[2].length;
+    const end = start + match[0].length;
+    appendProse(cursor,start);
+    appendDelimiter(el,section.body.slice(start,codeStart));
+    const language = match[1].toLowerCase();
+    const diagram = renderBodyDiagram(language,match[2]);
+    if (diagram) {
+      appendDelimiter(el,section.body.slice(codeStart,codeEnd));
+      enableDiagramZoom(diagram,section.title,language,match[2]);
+      el.append(diagram);
+    } else {
+      appendCode(codeStart,codeEnd,match[1]);
+    }
+    appendDelimiter(el,section.body.slice(codeEnd,end));
+    cursor = end;
+  }
+  appendProse(cursor,section.body.length);
+}
+function reviewAction(label,iconId) {
+  const button = node("button","","annotation-icon");
+  button.type = "button";
+  button.title = label;
+  button.setAttribute("aria-label",label);
+  button.append($(iconId).content.cloneNode(true));
+  return button;
+}
+let clearQuoteFlash = () => {};
+function quoteRanges(body,start,end) {
+  const parts = [];
+  const walker = document.createTreeWalker(body,NodeFilter.SHOW_TEXT);
+  let offset = 0;
+  for (let text = walker.nextNode(); text && offset < end; text = walker.nextNode()) {
+    const next = offset + text.length;
+    if (next > start && !text.parentElement.closest("[hidden]")) {
+      const range = document.createRange();
+      range.setStart(text,Math.max(0,start - offset));
+      range.setEnd(text,Math.min(text.length,end - offset));
+      parts.push({range,code:text.parentElement.closest("pre,.markdown-table-wrap")});
+    }
+    offset = next;
+  }
+  return parts;
+}
+function frozenColumnWidth(area,range) {
+  const cell = range.startContainer.parentElement?.closest("th,td");
+  if (!cell || cell.cellIndex === 0) return 0;
+  return area.querySelector("thead th:first-child")?.getBoundingClientRect().width ?? 0;
+}
+function flashQuote(parts) {
+  clearQuoteFlash();
+  const layer = node("div","","quote-flash");
+  layer.setAttribute("aria-hidden","true");
+  document.body.append(layer);
+  function draw() {
+    layer.replaceChildren();
+    const pane = contentPane.getBoundingClientRect();
+    for (const {range,code} of parts) {
+      const bounds = code?.getBoundingClientRect() ?? pane;
+      for (const rect of range.getClientRects()) {
+        const left = Math.max(rect.left,pane.left,bounds.left + (code ? frozenColumnWidth(code,range) : 0));
+        const top = Math.max(rect.top,pane.top,bounds.top);
+        const width = Math.min(rect.right,pane.right,bounds.right) - left;
+        const height = Math.min(rect.bottom,pane.bottom,bounds.bottom) - top;
+        if (width <= 0 || height <= 0) continue;
+        const mark = node("span","");
+        Object.assign(mark.style,{left:left+"px",top:top+"px",width:width+"px",height:height+"px"});
+        layer.append(mark);
+      }
+    }
+  }
+  draw();
+  window.addEventListener("scroll",draw,{capture:true,passive:true});
+  window.addEventListener("resize",draw);
+  const timer = setTimeout(() => clearQuoteFlash(),1500);
+  clearQuoteFlash = () => {
+    clearTimeout(timer);
+    window.removeEventListener("scroll",draw,true);
+    window.removeEventListener("resize",draw);
+    layer.remove();
+    clearQuoteFlash = () => {};
+  };
+}
+function sectionPage(id) {
+  return sheetViews.find(sheet => sheet.sections.some(section => section.id === id))?.id;
+}
+let flashedScreenItem;
+let screenItemFlashTimer;
+function flashScreenItem(item) {
+  clearTimeout(screenItemFlashTimer);
+  flashedScreenItem?.classList.remove("screen-item-flash");
+  flashedScreenItem = item;
+  item.classList.add("screen-item-flash");
+  screenItemFlashTimer = setTimeout(() => {
+    item.classList.remove("screen-item-flash");
+    flashedScreenItem = null;
+  },1500);
+}
+function jumpToWireframe(definition,number) {
+  const sectionId = wireframeLinks.get(definition)?.get(number);
+  const destination = sectionPage(sectionId);
+  if (!destination) return;
+  const previous = linkPosition();
+  if (destination !== page) $(tabElementId(destination)).click();
+  const card = $(sectionHash(sectionId).slice(1));
+  const selector = '[data-screen-item-number="' + number + '"]';
+  let item;
+  for (const frame of card.querySelectorAll(".wireframe-frame")) {
+    if (frame.dataset.definitionSectionId !== definition) continue;
+    item = frame.shadowRoot?.querySelector(selector);
+    if (item) break;
+  }
+  if (!item) return;
+  choose(sectionId);
+  contentPane.scrollTop += item.getBoundingClientRect().top - contentPane.getBoundingClientRect().top - 24;
+  item.focus({preventScroll:true});
+  flashScreenItem(item.closest(".field,.action,.title-link") ?? item);
+  saveLinkNavigation(previous);
+}
+function focusDefinitionRow(row,highlight = true) {
+  const wrapper = row.closest(".markdown-table-wrap");
+  wrapper.scrollLeft = 0;
+  const offset = row.closest("table").tHead.rows[0].offsetHeight + 12;
+  contentPane.scrollTop += row.getBoundingClientRect().top - contentPane.getBoundingClientRect().top - offset;
+  row.focus({preventScroll:true});
+  if (highlight) flashScreenItem(row);
+}
+function jumpToDatabaseUsage({sectionId,offset}) {
+  const destination = sectionPage(sectionId);
+  if (!destination) return;
+  const previous = linkPosition();
+  if (destination !== page) $(tabElementId(destination)).click();
+  const card = $(sectionHash(sectionId).slice(1));
+  const row = card?.querySelector('[data-reference-row="' + offset + '"]');
+  if (!row) return;
+  choose(sectionId);
+  focusDefinitionRow(row);
+  saveLinkNavigation(previous);
+}
+function showDatabaseUsages(key) {
+  const usages = databaseUsages.get(key) ?? [];
+  if (usages.length === 1) { jumpToDatabaseUsage(usages[0]); return; }
+  if (!usages.length) return;
+  const dialog = $("dbUsageDialog");
+  $("dbUsageTitle").textContent = key + " を使う画面項目";
+  const choices = $("dbUsageChoices");
+  choices.replaceChildren();
+  for (const usage of usages) {
+    const button = node("button",usage.label);
+    button.type = "button";
+    button.onclick = () => { dialog.close(); jumpToDatabaseUsage(usage); };
+    choices.append(button);
+  }
+  dialog.showModal();
+}
+function jumpToDatabaseColumn(table,column) {
+  const sectionId = databaseSections.get(table);
+  const destination = sectionPage(sectionId);
+  if (!destination) return;
+  const previous = linkPosition();
+  if (destination !== page) $(tabElementId(destination)).click();
+  const card = $(sectionHash(sectionId).slice(1));
+  const row = card?.querySelector('[data-database-column="' + column + '"]');
+  if (!row) return;
+  choose(sectionId);
+  focusDefinitionRow(row);
+  saveLinkNavigation(previous);
+}
+function jumpToScreenItem(sectionId,number) {
+  const destination = sectionPage(sectionId);
+  if (!destination) return;
+  const previous = linkPosition();
+  if (destination !== page) $(tabElementId(destination)).click();
+  const card = $(sectionHash(sectionId).slice(1));
+  const row = card?.querySelector('[data-item-number="' + number + '"]');
+  if (!row) return;
+  choose(sectionId);
+  focusDefinitionRow(row);
+  saveLinkNavigation(previous);
+}
+function jumpToQuote(comment) {
+  const destination = sectionPage(comment.targetId);
+  if (!destination) return;
+  const previous = linkPosition();
+  if (destination !== page) $(tabElementId(destination)).click();
+  choose(comment.targetId);
+  const card = $(sectionHash(comment.targetId).slice(1));
+  const {start,end} = comment.range;
+  const original = findSection(comment.targetId).body;
+  const parts = matchesQuote(comment.range,original) ? [...card.querySelectorAll("[data-body]")].flatMap(body => {
+    const offset = Number(body.dataset.bodyStart ?? 0);
+    return quoteRanges(body,start - offset,end - offset);
+  }) : [];
+  const first = parts.find(({range}) => [...range.getClientRects()].some(box => box.width > 0 && box.height > 0));
+  if (first) {
+    const {range,code} = first;
+    const rect = [...range.getClientRects()].find(box => box.width > 0 && box.height > 0);
+    const tableHeadingHeight = code?.querySelector("thead tr")?.offsetHeight ?? 0;
+    contentPane.scrollTop += rect.top - contentPane.getBoundingClientRect().top - 24 - tableHeadingHeight;
+    if (code) {
+      const bounds = code.getBoundingClientRect();
+      const visibleLeft = bounds.left + frozenColumnWidth(code,range);
+      if (rect.left < visibleLeft || rect.left >= bounds.right) code.scrollLeft += rect.left - visibleLeft - 12;
+    }
+  } else {
+    card.scrollIntoView({block:"start",inline:"nearest"});
+  }
+  card.focus({preventScroll:true});
+  if (first) flashQuote(parts);
+  else clearQuoteFlash();
+  saveLinkNavigation(previous);
+}
+function reviewEditor(comment,message,edit) {
+  const form = node("form","","annotation-editor");
+  form.hidden = true;
+  const input = node("textarea","");
+  input.required = true;
+  input.setAttribute("aria-label","指摘の内容を編集");
+  input.oninput = () => input.setCustomValidity("");
+  const saveButton = node("button","保存","primary");
+  saveButton.type = "submit";
+  const cancel = node("button","キャンセル");
+  cancel.type = "button";
+  function closeEditor() {
+    form.hidden = true;
+    message.hidden = false;
+    edit.setAttribute("aria-expanded","false");
+    edit.focus({preventScroll:true});
+  }
+  edit.setAttribute("aria-expanded","false");
+  edit.onclick = () => {
+    if (!form.hidden) {
+      input.focus();
+      return;
+    }
+    input.value = comment.text;
+    input.setCustomValidity("");
+    edit.setAttribute("aria-expanded","true");
+    message.hidden = true;
+    form.hidden = false;
+    input.focus();
+  };
+  cancel.onclick = closeEditor;
+  form.onkeydown = event => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    closeEditor();
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) {
+      input.setCustomValidity("指摘の内容を入力してください。");
+      input.reportValidity();
+      return;
+    }
+    comment.text = text;
+    message.textContent = text;
+    saveDocument();
+    closeEditor();
+  };
+  const buttons = node("div","","row");
+  buttons.append(saveButton,cancel);
+  form.append(input,buttons);
+  return form;
+}
+function renderReview() {
+  $('quote').hidden = !selection;
+  $('quote').textContent = selection?.text || '';
+  $('commentForm').hidden = !target;
+  $('reviewListHeader').hidden = !source;
+  const unresolved = state.comments.filter(comment => !comment.resolved);
+  const comments = visibleReviewComments();
+  $('reviewCount').textContent = '指摘一覧（' + unresolved.length + '件未解決）';
+  reviewCards.clear();
+  $('comments').replaceChildren();
+  if (source && !comments.length) {
+    const message = state.comments.length ? '未解決の指摘はありません。' : '指摘はまだありません。';
+    $('comments').append(node('p',message,'muted'));
+  }
+  if (!source || !comments.length) return;
+  const groups = new Map(sheetViews.map(sheet => [sheet.id,[]]));
+  for (const comment of comments) {
+    const kind = sectionPage(comment.targetId);
+    if (!groups.has(kind)) groups.set(kind,[]);
+    groups.get(kind).push(comment);
+  }
+  for (const [kind,entries] of groups) {
+    const group = node("section","","review-group");
+    const heading = kind ? $(tabElementId(kind)).textContent : "対象不明";
+    group.append(node("h4",heading,"review-group-title"));
+    if (entries.length) {
+      const cards = node("div","","review-group-cards");
+      for (const comment of entries) cards.append(renderReviewCard(comment));
+      group.append(cards);
+    }
+    $("comments").append(group);
+  }
+}
+function renderReviewCard(comment) {
+  const item = node('div','',comment.resolved ? 'annotation resolved' : 'annotation');
+  item.tabIndex = -1;
+  reviewCards.set(comment,item);
+  const labels = node('div','','row annotation-labels');
+  labels.append(node('span',comment.resolved ? '解決済み' : '未解決','tag'));
+  const classify = node('select','','annotation-type');
+  classify.setAttribute('aria-label','指摘の種類を変更');
+  if (!comment.type) {
+    const unclassified = new Option('旧コメント','',true,true);
+    unclassified.disabled = true;
+    classify.append(unclassified);
+  }
+  for (const [type,details] of Object.entries(feedbackTypes)) {
+    classify.append(new Option(details.name,type,false,comment.type === type));
+  }
+  classify.onchange = () => {
+    comment.type = classify.value;
+    saveDocument();
+  };
+  const toggle = comment.resolved ? reviewAction('再開する','reviewReopenIcon') : reviewAction('解決にする','reviewResolveIcon');
+  toggle.onclick = () => {
+    comment.resolved = !comment.resolved;
+    repaintSection(comment.targetId);
+    saveDocument();
+    renderReview();
+  };
+  const edit = reviewAction('編集','reviewEditIcon');
+  const remove = reviewAction('削除','reviewDeleteIcon');
+  remove.onclick = () => {
+    if (!window.confirm('この指摘を削除しますか？')) return;
+    state.comments = state.comments.filter(entry => entry !== comment);
+    repaintSection(comment.targetId);
+    $('feedback').textContent = '';
+    saveDocument();
+    renderReview();
+  };
+  const actions = node('div','','row annotation-controls');
+  actions.append(classify,toggle,edit,remove);
+  labels.append(actions);
+  item.append(labels);
+  if (comment.range) {
+    const quote = node("blockquote","");
+    const jump = node("button",comment.range.text,"annotation-quote");
+    jump.type = "button";
+    jump.title = "元の本文へ移動";
+    jump.onclick = () => jumpToQuote(comment);
+    quote.append(jump);
+    item.append(quote);
+  }
+  const message = node('p',comment.text);
+  item.append(message,reviewEditor(comment,message,edit));
+  return item;
+}
+$("showResolved").onchange = event => {
+  display.showResolved = event.target.checked;
+  saveDisplay({showResolved:display.showResolved});
+  repaintSection();
+  renderReview();
+};
+function choose(id) {
+  if (target !== id) {
+    target = id;
+    selection = null;
+    $('comment').value = '';
+    $('feedback').textContent = '';
+  }
+  renderReview();
+}
+function answerForm(section) {
+  const form = node("form","","answer-form");
+  const type = section.answerType ?? "single";
+  const multiple = type === "multiple";
+  const freeText = type === "text";
+  const answer = Object.hasOwn(state.answers,section.id) ? state.answers[section.id] : null;
+  if (!freeText) {
+    const options = node("fieldset","","answer-options");
+    options.append(node("legend",multiple ? "当てはまるものを選ぶ（複数可）" : "1つ選ぶ"));
+    const selected = multiple ? (answer?.choices ?? []) : [answer?.choice];
+    for (const [value,labelText] of section.options) {
+      const label = node("label","","answer-option");
+      const input = node("input","");
+      Object.assign(input,{type:multiple ? "checkbox" : "radio",name:"choice",value,checked:selected.includes(value),required:!multiple});
+      label.append(input,node("span",labelText));
+      options.append(label);
+    }
+    form.append(options);
+  }
+  const label = node("label",freeText ? "回答" : "回答の補足（任意）");
+  label.htmlFor = "answer-" + section.id;
+  const field = node("textarea","");
+  field.id = label.htmlFor;
+  field.required = freeText;
+  field.value = (freeText ? answer?.text : answer?.note) ?? "";
+  const submit = node("button","回答を記録","primary");
+  submit.type = "submit";
+  const status = node("output",answer ? (sourceUsesAnswerFile && Object.hasOwn(legacyAnswers,section.id) ? "ブラウザーに保存済み。再記録でファイルに保存できます。" : "回答を記録済み") : "");
+  const actions = node("div","","row answer-actions");
+  actions.append(submit,status);
+  form.append(label,field,actions);
+  form.oninput = () => { status.textContent = "変更を記録してください。"; };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const text = field.value.trim();
+    const choices = new FormData(form).getAll("choice");
+    if (freeText && !text) {
+      status.textContent = "回答を入力してください。";
+      field.focus();
+      return;
+    }
+    if (!freeText && !choices.length) {
+      status.textContent = multiple ? "1つ以上選んでください。" : "1つ選んでください。";
+      form.querySelector("input").focus();
+      return;
+    }
+    const answer = freeText ? {text} : multiple ? {choices,note:text} : {choice:choices[0],note:text};
+    const document = source;
+    submit.disabled = true;
+    try {
+      let savedToFile = false;
+      if (sourceUsesAnswerFile) {
+        const response = await fetch("/api/answers",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({documentId:document.documentId,revision:document.revision,question:section.id,answer})});
+        savedToFile = response.ok;
+        if (!savedToFile && ![404,405,501].includes(response.status)) throw new Error(String(response.status));
+      }
+      if (document !== source) return;
+      state.answers[section.id] = answer;
+      if (savedToFile) delete legacyAnswers[section.id];
+      else legacyAnswers[section.id] = answer;
+      saveDocument();
+      status.textContent = savedToFile ? "answers-v" + document.revision + ".json に記録済み" : "ブラウザーに記録済み";
+    } catch {
+      status.textContent = "保存できませんでした。serve.py と設計書の版を確認し、再記録してください。";
+    } finally { submit.disabled = false; }
+  };
+  return form;
+}
+const stickyTableHeader = $("stickyTableHeader");
+let stickySource = null;
+let stickyTable;
+let stickyColumns;
+let stickyFrame;
+function queueStickyTableHeader() {
+  if (stickyFrame !== undefined) return;
+  stickyFrame = requestAnimationFrame(() => {
+    stickyFrame = undefined;
+    syncStickyTableHeader();
+    syncTableScrollbar();
+  });
+}
+const stickyResize = new ResizeObserver(queueStickyTableHeader);
+function stickyHeaderGeometry(pane,wrap,head,table) {
+  if (head.top >= pane.top || wrap.bottom <= pane.top) return null;
+  const left = Math.max(pane.left,wrap.left);
+  const width = Math.min(pane.right,wrap.right) - left;
+  const height = Math.min(head.height,wrap.bottom - pane.top,pane.bottom - pane.top);
+  if (width <= 0 || height <= 0) return null;
+  return {left,width,height,top:pane.top,scrollLeft:Math.max(0,left + 1 - table.left),y:Math.min(0,wrap.bottom-pane.top-head.height)};
+}
+function syncStickyTableHeader() {
+  const pane = contentPane.getBoundingClientRect();
+  const wraps = contentPane.querySelectorAll(".markdown-table-wrap");
+  for (const wrap of wraps) {
+    const bounds = wrap.getBoundingClientRect();
+    if (bounds.top >= pane.top || bounds.bottom <= pane.top) continue;
+    const table = wrap.querySelector("table");
+    const head = table.tHead.rows[0];
+    const tableBounds = table.getBoundingClientRect();
+    const geometry = stickyHeaderGeometry(pane,bounds,head.getBoundingClientRect(),tableBounds);
+    if (!geometry) continue;
+    if (table !== stickySource) {
+      if (stickySource) stickyResize.unobserve(stickySource);
+      stickySource = table;
+      stickyResize.observe(table);
+      stickyTable = node("table","","markdown-table");
+      const columns = node("colgroup","");
+      stickyColumns = Array.from(head.cells,() => node("col",""));
+      columns.append(...stickyColumns);
+      const copy = node("thead","");
+      const headerCopy = head.cloneNode(true);
+      for (const tabStop of headerCopy.querySelectorAll("[tabindex]")) tabStop.removeAttribute("tabindex");
+      headerCopy.querySelectorAll(".table-column-grip").forEach((grip,index) => bindTableColumnGrip(grip,table,index));
+      copy.append(headerCopy);
+      stickyTable.append(columns,copy);
+      stickyTableHeader.replaceChildren(stickyTable);
+    }
+    stickyTable.classList.toggle("column-sized",table.classList.contains("column-sized"));
+    Array.from(head.cells,(cell,index) => stickyColumns[index].style.width = cell.getBoundingClientRect().width + "px");
+    const {left,width,height,top,scrollLeft,y} = geometry;
+    Object.assign(stickyTableHeader.style,{left:left+"px",width:width+"px",height:height+"px",top:top+"px"});
+    Object.assign(stickyTable.style,{width:tableBounds.width+"px",transform:"translateY(" + y + "px)"});
+    stickyTableHeader.hidden = false;
+    stickyTableHeader.scrollLeft = scrollLeft;
+    return;
+  }
+  stickyTableHeader.hidden = true;
+  if (stickySource) stickyResize.unobserve(stickySource);
+  stickySource = null;
+}
+const tableScrollDock = $("tableScrollDock");
+let dockedTable = null;
+function syncTableScrollbar() {
+  const pane = contentPane.getBoundingClientRect();
+  const paneRight = pane.left + contentPane.clientWidth;
+  const paneBottom = pane.top + contentPane.clientHeight;
+  let best = null;
+  let bestVisibleHeight = 0;
+  for (const wrap of contentPane.querySelectorAll(".markdown-table-wrap")) {
+    const range = wrap.scrollWidth - wrap.clientWidth;
+    if (range <= 1) continue;
+    const rect = wrap.getBoundingClientRect();
+    const visibleHeight = paneBottom - Math.max(pane.top,rect.top);
+    if (rect.bottom <= paneBottom || visibleHeight < 24 || visibleHeight <= bestVisibleHeight) continue;
+    best = {wrap,rect,range};
+    bestVisibleHeight = visibleHeight;
+  }
+  dockedTable = best?.wrap ?? null;
+  tableScrollDock.hidden = !best;
+  if (!best) return;
+  const {wrap,rect,range} = best;
+  const left = Math.max(pane.left,rect.left);
+  const width = Math.min(paneRight,rect.right) - left;
+  Object.assign(tableScrollDock.style,{left:left+"px",top:(paneBottom - 16)+"px",width:width+"px"});
+  tableScrollDock.firstElementChild.style.width = tableScrollDock.clientWidth + range + "px";
+  if (tableScrollDock.scrollLeft !== wrap.scrollLeft) tableScrollDock.scrollLeft = wrap.scrollLeft;
+}
+tableScrollDock.addEventListener("scroll",() => {
+  if (dockedTable && dockedTable.scrollLeft !== tableScrollDock.scrollLeft) dockedTable.scrollLeft = tableScrollDock.scrollLeft;
+},{passive:true});
+contentPane.addEventListener("scroll",queueStickyTableHeader,{capture:true,passive:true});
+stickyResize.observe(contentPane);
+new MutationObserver(queueStickyTableHeader).observe(contentPane,{childList:true,subtree:true});
+let linkHistorySession;
+function linkPosition() {
+  return {
+    page,target,
+    content:contentPane.scrollTop,
+    outline:$("outlinePane").scrollTop,
+    review:$("review").scrollTop,
+    tables:[...$("content").querySelectorAll(".markdown-table-wrap")].map(wrap => wrap.scrollLeft)
+  };
+}
+function saveLinkNavigation(previous) {
+  const position = linkPosition();
+  if (JSON.stringify(previous) === JSON.stringify(position)) return;
+  history.replaceState({...history.state,lensLink:{session:linkHistorySession,position:previous}},"");
+  history.pushState({...history.state,lensLink:{session:linkHistorySession,position}},"");
+}
+window.addEventListener("popstate",event => {
+  const entry = event.state?.lensLink;
+  const position = entry?.position;
+  const tab = position && $(tabElementId(position.page));
+  if (entry?.session !== linkHistorySession || !tab) return;
+  clearQuoteFlash();
+  flashedScreenItem?.classList.remove("screen-item-flash");
+  flashedReviewCard?.classList.remove("review-flash");
+  if (page !== position.page) tab.click();
+  choose(position.target);
+  contentPane.scrollTop = position.content;
+  $("outlinePane").scrollTop = position.outline;
+  $("review").scrollTop = position.review;
+  [...$("content").querySelectorAll(".markdown-table-wrap")].forEach((wrap,index) => {
+    wrap.scrollLeft = position.tables[index] ?? 0;
+  });
+  tab.focus({preventScroll:true});
+});
+function appendOutlineLink(id,title,card) {
+  const link = node("a",title);
+  link.href = sectionHash(id);
+  link.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const previous = linkPosition();
+    choose(id);
+    if (card.matches("tr")) {
+      focusDefinitionRow(card,false);
+    } else {
+      card.scrollIntoView({block:"start",inline:"nearest"});
+      card.focus({preventScroll:true});
+    }
+    saveLinkNavigation(previous);
+  };
+  $("outline").append(link);
+}
+function jumpToSection(id,rowLabel) {
+  const sheet = sectionPage(id);
+  if (!sheet) return;
+  const previous = linkPosition();
+  if (sheet !== page) $(tabElementId(sheet)).click();
+  const destination = $(sectionHash(id).slice(1));
+  choose(id);
+  if (rowLabel) {
+    const row = [...destination.querySelectorAll("[data-table-row-label]")].find(item => item.dataset.tableRowLabel === rowLabel);
+    if (row) {
+      row.tabIndex = -1;
+      focusDefinitionRow(row);
+      saveLinkNavigation(previous);
+      return;
+    }
+  }
+  if (destination.matches("tr")) {
+    focusDefinitionRow(destination);
+    saveLinkNavigation(previous);
+    return;
+  }
+  destination.scrollIntoView({block:"start",inline:"nearest"});
+  destination.focus({preventScroll:true});
+  flashScreenItem(destination);
+  saveLinkNavigation(previous);
+}
+function appendSectionRelations(card,label,related) {
+  if (!related.length) return;
+  const links = node("div","","section-relations");
+  links.append(node("span",label));
+  for (const entry of related) {
+    links.append(sectionJumpButton(entry));
+  }
+  card.append(links);
+}
+function sectionJumpButton({id,title,rowLabel}) {
+  const link = node("button",title,"definition-item-link");
+  link.type = "button";
+  link.onclick = () => jumpToSection(id,rowLabel);
+  return link;
+}
+function tableRowJumpEntry({sectionId,rowId}) {
+  const rowLabel = findSection(sectionId).tableRowIds[rowId];
+  return {id:sectionId,title:rowLabel,rowLabel};
+}
+function actionEvents(id) {
+  return sectionsForPage("events").filter(event => event.actionIds?.includes(id));
+}
+function renderEventTable() {
+  const wrap = node("div","","markdown-table-wrap");
+  wrap.tabIndex = 0;
+  wrap.setAttribute("role","region");
+  wrap.setAttribute("aria-label","イベント一覧");
+  const table = node("table","","markdown-table");
+  table.dataset.tableKey = "events";
+  const columns = node("colgroup","");
+  const head = table.createTHead().insertRow();
+  ["イベント名","発生条件","処理概要","実行するアクション"].forEach((label,index) => {
+    columns.append(node("col",""));
+    const cell = node("th",label);
+    cell.scope = "col";
+    appendTableColumnGrip(cell,table,index,label);
+    head.append(cell);
+  });
+  table.prepend(columns);
+  const tbody = table.createTBody();
+  for (const [index,event] of sectionsForPage("events").entries()) {
+    const row = tbody.insertRow();
+    row.id = sectionHash(event.id).slice(1);
+    row.tabIndex = -1;
+    const title = (index + 1) + ". " + event.title;
+    const name = row.insertCell();
+    if (event.screenItem) {
+      const link = node("button",title,"definition-item-link");
+      link.type = "button";
+      link.title = "画面項目定義の " + event.screenItem.number + " 番へ移動";
+      link.onclick = () => jumpToScreenItem(event.screenItem.sectionId,event.screenItem.number);
+      name.append(link);
+    } else name.textContent = title;
+    const parts = /^発生条件\r?\n([\s\S]*?)\r?\n\r?\n処理概要\r?\n([\s\S]*)$/d.exec(event.body);
+    const ranges = parts ? parts.indices.slice(1) : [[0,event.body.length],[event.body.length,event.body.length]];
+    for (const [start,end] of ranges) {
+      const cell = row.insertCell();
+      cell.dataset.body = event.id;
+      cell.dataset.bodyStart = start;
+      cell.dataset.bodyEnd = end;
+      cell.tabIndex = -1;
+      paint(cell,event);
+    }
+    const actions = row.insertCell();
+    for (const id of event.actionIds ?? []) {
+      if (actions.childElementCount) actions.append(node("br"));
+      actions.append(sectionJumpButton(findSection(id)));
+    }
+    appendOutlineLink(event.id,title,row);
+  }
+  wrap.append(table);
+  const widths = tableColumnWidths.get(table.dataset.tableKey);
+  if (widths) applyTableWidths(table,widths);
+  return wrap;
+}
+function sectionBody(section) {
+  const body = node("div","","section-body");
+  body.dataset.body = section.id;
+  body.tabIndex = -1;
+  paint(body,section);
+  return body;
+}
+const dialogueImportanceLabels = {high:"高",medium:"中",low:"小"};
+function sheetCard(title,body,question) {
+  const card = node("section","","card");
+  card.tabIndex = -1;
+  if (question && (question.category || question.importance)) {
+    const labels = node("div","","row question-labels");
+    if (question.category) labels.append(node("span",question.category,"tag"));
+    if (question.importance) {
+      const importance = node("span","重要度：" + dialogueImportanceLabels[question.importance],"tag question-importance");
+      importance.dataset.importance = question.importance;
+      labels.append(importance);
+    }
+    card.append(labels);
+  }
+  card.append(node("h2",title),body);
+  return card;
+}
+function renderPage() {
+  clearQuoteFlash();
+  $("content").setAttribute("aria-labelledby",tabElementId(page));
+  $("outline").replaceChildren();
+  $("content").replaceChildren();
+  if (page === "events") {
+    if (sectionsForPage(page).length) {
+      const body = node("div","","section-body");
+      body.append(renderEventTable());
+      $("content").append(sheetCard("イベント一覧",body));
+    }
+    renderReview();
+    return;
+  }
+  for (const [index,section] of sectionsForPage(page).entries()) {
+    const title = (index + 1) + ". " + section.title;
+    const card = sheetCard(title,sectionBody(section),page === "dialogue" ? section : undefined);
+    card.id = sectionHash(section.id).slice(1);
+    if (page === "actions" && section.eventLinkStep === undefined) {
+      appendSectionRelations(card,"関連イベント",actionEvents(section.id));
+    }
+    const relatedIds = new Set(section.relatedSectionIds);
+    const inlineIds = new Set(section.relatedSections?.map(ref => ref.sectionId));
+    for (const sheet of sheetViews) for (const entry of sheet.sections) {
+      if (entry.relatedSectionIds?.includes(section.id) || entry.relatedSections?.some(ref => ref.sectionId === section.id)) {
+        relatedIds.add(entry.id);
+      }
+    }
+    const related = [...relatedIds].filter(id => !inlineIds.has(id)).map(findSection);
+    for (const ref of section.relatedTableRows ?? []) {
+      if (ref.step === undefined) related.push(tableRowJumpEntry(ref));
+    }
+    const relatedGroups = new Map();
+    const labels = {actions:"関連アクション",sql:"関連SQL",validator:"関連バリデーター",
+      exceptions:"関連例外処理",maintenance:"関連メンテナンス手順"};
+    for (const entry of related) {
+      const label = labels[sectionPage(entry.id)] ?? "関連項目";
+      if (!relatedGroups.has(label)) relatedGroups.set(label,[]);
+      relatedGroups.get(label).push(entry);
+    }
+    for (const [label,related] of relatedGroups) appendSectionRelations(card,label,related);
+    if (page === "dialogue" && (section.answerType || section.options)) card.append(answerForm(section));
+    $("content").append(card);
+    const outlineTitle = page === "uml" ? (index + 1) + ". " + section.title.split(" ／ ",1)[0] : title;
+    appendOutlineLink(section.id,outlineTitle,card);
+  }
+  renderReview();
+}
+function bindSheetTab(tab,id) {
+  tab.onclick = () => {
+    if (id === page) return;
+    const outlinePane = $('outlinePane');
+    tabView.set(page,{target,content:contentPane.scrollTop,outline:outlinePane.scrollTop});
+    for (const button of sheetTabs.querySelectorAll("[role=tab]")) {
+      button.setAttribute('aria-selected', String(button === tab));
+      button.tabIndex = button === tab ? 0 : -1;
+    }
+    revealActiveTab();
+    page = id;
+    const previous = tabView.get(page);
+    choose(previous?.target ?? sectionsForPage(page)[0]?.id ?? null);
+    renderPage();
+    contentPane.scrollTop = previous?.content ?? 0;
+    outlinePane.scrollTop = previous?.outline ?? 0;
+  };
+  tab.onkeydown = event => {
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const tabs = [...sheetTabs.querySelectorAll("[role=tab]")];
+    const offset = event.key === 'ArrowRight' ? 1 : -1;
+    const other = tabs[(tabs.indexOf(tab) + offset + tabs.length) % tabs.length];
+    other.click();
+    other.focus({preventScroll:true});
+  };
+}
+const sheetTabs = $("sheetTabs");
+const sheetViewport = $("sheetViewport");
+const tabNavigation = $("sheetNavigation");
+const upperTabs = $("upperTabs");
+const lowerTabs = $("lowerTabs");
+function tabScrollArea() {
+  return lowerTabs.hidden ? upperTabs : lowerTabs;
+}
+function updateTabScroll() {
+  const row = tabScrollArea();
+  const max = Math.max(0,row.scrollWidth - row.clientWidth);
+  $("tabsBack").disabled = row.scrollLeft <= 1;
+  $("tabsForward").disabled = row.scrollLeft >= max - 1;
+}
+function moveTabViewport(direction) {
+  const row = tabScrollArea();
+  const left = row.scrollLeft;
+  const width = row.clientWidth;
+  if (!width) return;
+  const origin = row.getBoundingClientRect().left - left;
+  const tabs = [...row.children].map(tab => {
+    const rect = tab.getBoundingClientRect();
+    return {left:rect.left-origin,right:rect.right-origin};
+  });
+  const next = direction > 0 ? tabs.find(tab => tab.right > left + width + 1) :
+    tabs.reverse().find(tab => tab.left < left - 1);
+  const step = Math.max(1,Math.floor(width * .85));
+  const aligned = direction > 0 ? next?.left : next && next.right - width;
+  const destination = Number.isFinite(aligned) && (aligned-left)*direction > 1 ? aligned : left + direction*step;
+  row.scrollLeft = Math.max(0,Math.min(row.scrollWidth - width,destination));
+}
+$("tabsBack").onclick = () => moveTabViewport(-1);
+$("tabsForward").onclick = () => moveTabViewport(1);
+for (const row of [upperTabs,lowerTabs]) row.addEventListener("scroll",updateTabScroll,{passive:true});
+function scrollTabsWithWheel(event) {
+  if (event.ctrlKey) return;
+  const vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
+  const onFixedRow = !lowerTabs.hidden && upperTabs.contains(event.target);
+  if (!vertical && !onFixedRow) return;
+  const row = tabScrollArea();
+  const max = row.scrollWidth - row.clientWidth;
+  if (max <= 0) return;
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? row.clientWidth : 1;
+  const distance = vertical ? event.deltaY : event.deltaX;
+  if (!distance) return;
+  row.scrollLeft = Math.max(0,Math.min(max,row.scrollLeft + distance*unit));
+  event.preventDefault();
+}
+sheetViewport.addEventListener("wheel",scrollTabsWithWheel,{passive:false});
+let tabViewportWidth = 0;
+function revealActiveTabOnShrink() {
+  layoutTabRows();
+  const width = sheetViewport.clientWidth;
+  const shrank = width > 0 && width < tabViewportWidth;
+  tabViewportWidth = width;
+  if (shrank) revealActiveTab();
+}
+function revealActiveTab() {
+  const row = tabScrollArea();
+  const width = row.clientWidth;
+  if (!width) return;
+  const tab = row.querySelector('[aria-selected="true"]');
+  if (!tab) return;
+  const viewport = row.getBoundingClientRect();
+  const bounds = tab.getBoundingClientRect();
+  if (bounds.left < viewport.left || bounds.width > width && bounds.right > viewport.left + width) {
+    row.scrollLeft += bounds.left - viewport.left;
+  } else if (bounds.right > viewport.left + width) {
+    row.scrollLeft += bounds.right - viewport.left - width;
+  }
+  updateTabScroll();
+}
+const tabResize = new ResizeObserver(revealActiveTabOnShrink);
+for (const element of [tabNavigation,sheetViewport,sheetTabs]) tabResize.observe(element);
+function tabRowPlan(widths,gap,available,enabled) {
+  const sum = widths.reduce((total,width) => total + width,0);
+  const all = sum + Math.max(0,widths.length-1)*gap;
+  if (!enabled || widths.length < 2 || all <= available) return {split:widths.length,width:all};
+  let split = 1;
+  let top = widths[0];
+  let topSum = top;
+  while (split < widths.length && top + gap + widths[split] <= available) {
+    topSum += widths[split++];
+    top = topSum + (split-1)*gap;
+  }
+  const bottom = sum - topSum + Math.max(0,widths.length-split-1)*gap;
+  return {split,width:bottom};
+}
+function layoutTabRows() {
+  const tabs = [...sheetTabs.querySelectorAll("[role=tab]")];
+  const widths = tabs.map(tab => tab.getBoundingClientRect().width);
+  const gap = parseFloat(getComputedStyle(upperTabs).columnGap) || 0;
+  const controlGap = parseFloat(getComputedStyle(tabNavigation).columnGap) || 0;
+  const available = Math.max(0,tabNavigation.clientWidth - $("toggleTabRows").offsetWidth - controlGap);
+  let plan = tabRowPlan(widths,gap,available,display.twoRowTabs);
+  const overflow = plan.width > available;
+  $("tabsBack").hidden = $("tabsForward").hidden = !overflow;
+  if (overflow) plan = tabRowPlan(widths,gap,sheetViewport.clientWidth,display.twoRowTabs);
+  const twoRows = plan.split < tabs.length;
+  const lastScroll = tabScrollArea().scrollLeft;
+  const moved = upperTabs.children.length !== plan.split;
+  if (moved) {
+    const focused = document.activeElement;
+    upperTabs.replaceChildren(...tabs.slice(0,plan.split));
+    lowerTabs.replaceChildren(...tabs.slice(plan.split));
+    if (tabs.includes(focused)) focused.focus({preventScroll:true});
+  }
+  lowerTabs.hidden = !twoRows;
+  sheetTabs.classList.toggle("two-rows",twoRows);
+  if (twoRows) upperTabs.scrollLeft = 0;
+  if (moved) tabScrollArea().scrollLeft = lastScroll;
+  updateTabScroll();
+}
+function applyTabRows() {
+  $("toggleTabRows").setAttribute("aria-pressed",String(display.twoRowTabs));
+  layoutTabRows();
+  revealActiveTab();
+  tabViewportWidth = sheetViewport.clientWidth;
+}
+$("toggleTabRows").onclick = () => {
+  display.twoRowTabs = !display.twoRowTabs;
+  applyTabRows();
+  saveDisplay({twoRowTabs:display.twoRowTabs});
+};
+function buildSheetTabs() {
+  for (const tab of sheetTabs.querySelectorAll("[role=tab]")) tabResize.unobserve(tab);
+  upperTabs.replaceChildren();
+  lowerTabs.replaceChildren();
+  lowerTabs.hidden = true;
+  for (const sheet of sheetViews) {
+    const tab = node("button",sheet.title);
+    tab.type = "button";
+    tab.id = tabElementId(sheet.id);
+    tab.setAttribute("role","tab");
+    tab.setAttribute("aria-controls","content");
+    tab.setAttribute("aria-selected",String(sheet.id === page));
+    tab.tabIndex = sheet.id === page ? 0 : -1;
+    bindSheetTab(tab,sheet.id);
+    upperTabs.append(tab);
+    tabResize.observe(tab);
+  }
+  upperTabs.scrollLeft = 0;
+  lowerTabs.scrollLeft = 0;
+  applyTabRows();
+}
+updateTabScroll();
+function captureSelection() {
+  const current = window.getSelection();
+  if (!current.rangeCount || current.isCollapsed) return;
+  const range = current.getRangeAt(0);
+  const body = range.startContainer.parentElement?.closest('[data-body]');
+  if (!body || !body.contains(range.endContainer)) return;
+  const prefix = document.createRange();
+  prefix.selectNodeContents(body);
+  prefix.setEnd(range.startContainer,range.startOffset);
+  const start = Number(body.dataset.bodyStart ?? 0) + prefix.toString().length;
+  const text = range.toString();
+  choose(body.dataset.body);
+  selection = {start,end:start + text.length,text};
+  renderReview();
+}
+document.addEventListener('selectionchange',captureSelection);
+const tools = $('tools');
+let contextBody = null;
+function closeContext(restoreFocus = false) {
+  if (tools.hidden) return;
+  tools.hidden = true;
+  if (restoreFocus) contextBody?.focus({preventScroll:true});
+  contextBody = null;
+}
+function openContext(body, x, y) {
+  contextBody = body;
+  tools.hidden = false;
+  tools.style.left = Math.max(8,Math.min(x,document.documentElement.clientWidth - tools.offsetWidth - 8)) + 'px';
+  tools.style.top = Math.max(8,Math.min(y,window.innerHeight - tools.offsetHeight - 8)) + 'px';
+  tools.querySelector('button').focus({preventScroll:true});
+}
+function selectionRange() {
+  const current = window.getSelection();
+  if (!current.rangeCount || current.isCollapsed) return null;
+  const range = current.getRangeAt(0);
+  const body = range.startContainer.parentElement?.closest('[data-body]');
+  return body?.contains(range.endContainer) ? {body,range} : null;
+}
+$('content').addEventListener('contextmenu',event => {
+  const selected = selectionRange();
+  if (!selected || selected.body !== event.target.closest('[data-body]')) return;
+  const keyboard = event.clientX === 0 && event.clientY === 0;
+  const inside = [...selected.range.getClientRects()].some(rect =>
+    event.clientX >= rect.left && event.clientX <= rect.right &&
+    event.clientY >= rect.top && event.clientY <= rect.bottom);
+  if (!keyboard && !inside) return;
+  event.preventDefault();
+  captureSelection();
+  const rect = selected.range.getBoundingClientRect();
+  openContext(selected.body,keyboard ? rect.left : event.clientX,keyboard ? rect.bottom : event.clientY);
+});
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && !tools.hidden) {
+    event.preventDefault();
+    closeContext(true);
+  } else if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+    if (event.target.closest('input,textarea,select,button,dialog')) return;
+    const selected = selectionRange();
+    if (!selected) return;
+    event.preventDefault();
+    captureSelection();
+    const rect = selected.range.getBoundingClientRect();
+    openContext(selected.body,rect.left,rect.bottom);
+  }
+});
+document.addEventListener('pointerdown',event => {
+  if (!tools.contains(event.target)) closeContext();
+  if (event.button !== 0 || !event.target.closest('[data-body]')) return;
+  selection = null;
+  renderReview();
+});
+tools.addEventListener('focusout',event => {
+  if (!tools.contains(event.relatedTarget)) closeContext();
+});
+window.addEventListener('resize',() => closeContext());
+window.addEventListener('scroll',() => closeContext(),{capture:true,passive:true});
+tools.addEventListener('mousedown',event => {
+  if (event.target.closest('button')) event.preventDefault();
+});
+function updateFeedbackType() {
+  const details = feedbackTypes[$('commentForm').elements.feedbackType.value];
+  $('comment').placeholder = details.example;
+}
+$('commentForm').onchange = updateFeedbackType;
+$('tools').onclick = event => {
+  const type = event.target.closest('[data-feedback]')?.dataset.feedback;
+  if (type) {
+    closeContext();
+    $('commentForm').elements.feedbackType.value = type;
+    updateFeedbackType();
+    showPanel(true);
+    renderReview();
+    $('comment').focus();
+    return;
+  }
+  const property = event.target.closest('[data-style]')?.dataset.style;
+  if (!property) return;
+  if (!selection) {
+    showPanel(true);
+    $('feedback').textContent = '先に本文の一部を選択してください。';
+    return;
+  }
+  const values = {color:'#be1746',backgroundColor:'#ffe38b'};
+  if (!Object.hasOwn(state.styles,target)) state.styles[target] = {};
+  const styles = state.styles[target];
+  const {start,end} = selection;
+  for (const key of property === 'clear' ? Object.keys(values) : [property]) {
+    const ranges = (styles[key] || []).flatMap(range=>{
+      if (range.end <= start || range.start >= end) return [range];
+      const parts = [];
+      if (range.start < start) parts.push({...range,end:start});
+      if (range.end > end) parts.push({...range,start:end});
+      return parts;
+    });
+    if (property !== 'clear') ranges.push({start,end,value:values[key]});
+    styles[key] = ranges.sort((a,b)=>a.start-b.start);
+  }
+  window.getSelection().removeAllRanges();
+  repaintSection(target);
+  closeContext(true);
+  $('feedback').textContent = '';
+  saveDocument();
+};
+$('commentForm').onsubmit = event => {
+  event.preventDefault();
+  const text = $('comment').value.trim();
+  if (!text) return;
+  state.comments.push({type:$('commentForm').elements.feedbackType.value,targetId:target,text,resolved:false,...(selection && {range:{...selection}})});
+  $('comment').value = '';
+  selection = null;
+  window.getSelection().removeAllRanges();
+  repaintSection(target);
+  $('feedback').textContent = '';
+  saveDocument();
+  renderReview();
+};
+function rememberPaneVisibility(key, show) {
+  if (display.paneVisibility[key] === show) return;
+  display.paneVisibility[key] = show;
+  saveDisplay({paneVisibility:{[key]:show}});
+}
+function showOutline(show) {
+  $('outlinePane').hidden = !show;
+  $('layout').classList.toggle('no-outline',!show);
+  $('outlineBtn').setAttribute('aria-expanded',String(show));
+  $('outlineBtn').title = show ? '目次を閉じる' : '目次を開く';
+  rememberPaneVisibility('outline',show);
+}
+$('outlineBtn').onclick = () => showOutline($('outlinePane').hidden);
+function setupSplitter(splitter,pane,otherPane,key,direction,min) {
+  let drag = null;
+  const variable = widthVariables[key];
+  function limits() {
+    const splittersWidth = $("outlineSplitter").offsetWidth + $("reviewSplitter").offsetWidth;
+    return {min,max:Math.max(min,layout.clientWidth - otherPane.offsetWidth - splittersWidth - 300)};
+  }
+  function updateAccessibility() {
+    if (!splitter.offsetWidth) return;
+    const {min,max} = limits();
+    splitter.setAttribute("aria-valuemin",min);
+    splitter.setAttribute("aria-valuemax",max);
+    splitter.setAttribute("aria-valuenow",pane.offsetWidth);
+  }
+  function setWidth(value) {
+    const {min,max} = limits();
+    const width = Math.round(Math.max(min,Math.min(max,value)));
+    display.paneWidths[key] = width;
+    layout.style.setProperty(variable,width + "px");
+    updateAccessibility();
+  }
+  splitter.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = {pointer:event.pointerId,x:event.clientX,width:pane.offsetWidth};
+    splitter.focus({preventScroll:true});
+    splitter.setPointerCapture(event.pointerId);
+    splitter.dataset.dragging = "";
+    layout.classList.add("pane-resizing");
+    event.preventDefault();
+  };
+  splitter.onpointermove = event => {
+    if (drag?.pointer !== event.pointerId) return;
+    if (!drag.changed && event.clientX === drag.x) return;
+    drag.changed = true;
+    setWidth(drag.width + direction * (event.clientX - drag.x));
+  };
+  splitter.onlostpointercapture = () => {
+    if (drag?.changed) saveDisplay({paneWidths:{[key]:display.paneWidths[key]}});
+    drag = null;
+    delete splitter.dataset.dragging;
+    layout.classList.remove("pane-resizing");
+  };
+  splitter.onkeydown = event => {
+    const step = event.shiftKey ? 32 : 8;
+    const {min,max} = limits();
+    const widths = {ArrowLeft:pane.offsetWidth - direction * step,ArrowRight:pane.offsetWidth + direction * step,Home:min,End:max};
+    if (!Object.hasOwn(widths,event.key)) return;
+    event.preventDefault();
+    setWidth(widths[event.key]);
+    saveDisplay({paneWidths:{[key]:display.paneWidths[key]}});
+  };
+  const observer = new ResizeObserver(updateAccessibility);
+  for (const element of [layout,pane,otherPane,splitter]) observer.observe(element);
+}
+setupSplitter($("outlineSplitter"),$("outlinePane"),$("review"),"outline",1,128);
+setupSplitter($("reviewSplitter"),$("review"),$("outlinePane"),"review",-1,200);
+function showPanel(show) {
+  $('review').hidden = !show;
+  $('layout').classList.toggle('wide',!show);
+  $('panelBtn').setAttribute('aria-expanded',String(show));
+  $('panelBtn').title = show ? 'レビュー欄を閉じる' : 'レビュー欄を開く';
+  rememberPaneVisibility('review',show);
+}
+$('panelBtn').onclick = () => showPanel($('review').hidden);
+function settings() {
+  document.body.dataset.theme = display.theme;
+  document.documentElement.style.setProperty('--size',display.size+'px');
+  $('theme').value = display.theme;
+  $('font').value = display.size;
+  $('fontValue').textContent = display.size + ' px';
+  for (const [key,variable] of Object.entries(lineHeightVariables)) {
+    document.documentElement.style.setProperty(variable,display[key]);
+    $(key).value = display[key];
+    $(key + "Value").textContent = display[key].toFixed(1) + "倍";
+  }
+}
+$('helpBtn').onclick = () => {
+  $('copyServerStatus').textContent = '';
+  $('helpDialog').showModal();
+};
+$('settingsBtn').onclick = () => $('settings').showModal();
+$('theme').onchange = event => { display.theme = event.target.value; settings(); saveDisplay({theme:display.theme}); };
+$('font').oninput = event => { display.size = Number(event.target.value); settings(); saveDisplay({size:display.size}); };
+function applyDisplay() {
+  for (const [key,variable] of Object.entries(widthVariables)) {
+    const width = display.paneWidths[key];
+    if (width) layout.style.setProperty(variable,width + "px");
+    else layout.style.removeProperty(variable);
+  }
+  showOutline(display.paneVisibility.outline);
+  showPanel(display.paneVisibility.review);
+  $("showResolved").checked = display.showResolved;
+  settings();
+  applyTabRows();
+  repaintSection();
+  renderReview();
+}
+let settingsRequest = 0;
+async function readDisplayFile(read) {
+  const request = ++settingsRequest;
+  $("settingsStatus").textContent = "";
+  try {
+    const data = JSON.parse((await read()).replace(/^\uFEFF/,""));
+    if (!data || Array.isArray(data) || typeof data !== "object") throw new Error("設定JSONはオブジェクトで指定してください。");
+    if (request !== settingsRequest) return;
+    displayBase = mergeDisplay(defaultDisplay,readDisplay(data));
+    Object.assign(display,mergeDisplay(displayBase,displayOverrides));
+    applyDisplay();
+  } catch (error) {
+    if (request === settingsRequest) $("settingsStatus").textContent = "設定JSONを開けませんでした。 " + error.message;
+  }
+}
+$("resetDisplay").onclick = () => {
+  const status = $("settingsStatus");
+  try {
+    localStorage.removeItem(displayKey);
+  } catch {
+    status.textContent = "ブラウザーの表示設定をクリアできませんでした。";
+    return;
+  }
+  displayOverrides = {};
+  Object.assign(display,mergeDisplay(displayBase,displayOverrides));
+  status.textContent = "";
+  applyDisplay();
+};
+$("chooseSettings").onclick = () => $("settingsFile").click();
+$("settingsFile").onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (file) return readDisplayFile(() => file.text());
+};
+function loadSettings() {
+  return readDisplayFile(async () => {
+    const response = await fetch(settingsFilename,{cache:"no-store"});
+    if (!response.ok) throw new Error("settings.json を確認してください。");
+    return response.text();
+  });
+}
+for (const key of Object.keys(lineHeightVariables)) {
+  $(key).oninput = event => {
+    display[key] = Number(event.target.value);
+    settings();
+    saveDisplay({[key]:display[key]});
+  };
+}
+document.querySelectorAll('[data-close]').forEach(button=>button.onclick = () => button.closest('dialog').close());
+for (const dialog of document.querySelectorAll('dialog')) {
+  let startedOnBackdrop = false;
+  const isBackdrop = event => {
+    if (event.target !== dialog) return false;
+    const bounds = dialog.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX >= bounds.right ||
+      event.clientY < bounds.top || event.clientY >= bounds.bottom;
+  };
+  dialog.addEventListener('pointerdown',event => {
+    startedOnBackdrop = isBackdrop(event);
+  });
+  dialog.addEventListener('click',event => {
+    if (startedOnBackdrop && isBackdrop(event)) dialog.close();
+    startedOnBackdrop = false;
+  });
+}
+function validAnswerType(section) {
+  const {answerType,options} = section;
+  if (options === undefined) return answerType === undefined || answerType === "text";
+  if (answerType !== undefined && answerType !== "single" && answerType !== "multiple") return false;
+  if (!Array.isArray(options) || !options.length || !options.every(option =>
+    Array.isArray(option) && option.length === 2 && option.every(value => typeof value === "string" && value.trim()))) return false;
+  return new Set(options.map(([value]) => value)).size === options.length;
+}
+function readSource(text) {
+  const data = JSON.parse(text.replace(/^\uFEFF/,''));
+  if (typeof data?.documentId !== 'string' || !data.documentId || !Number.isSafeInteger(data.revision) || data.revision < 1) {
+    throw new Error('文書IDまたは版数を確認してください。');
+  }
+  const sheets = documentSheets(data);
+  if (!Array.isArray(sheets)) throw new Error("設計シートの一覧を確認してください。");
+  const sheetIds = new Set(["dialogue"]);
+  for (const sheet of sheets) {
+    if (typeof sheet?.id !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(sheet.id) || sheetIds.has(sheet.id) ||
+        typeof sheet.title !== "string" || !sheet.title.trim()) throw new Error("設計シートのIDと名前を確認してください。");
+    sheetIds.add(sheet.id);
+  }
+  const ids = new Set();
+  for (const sections of [...sheets.map(sheet => sheet.sections),data.dialogue?.sections]) {
+    if (!Array.isArray(sections)) throw new Error("設計シートとAI対話の項目を確認してください。");
+    for (const section of sections) {
+      if (typeof section?.id !== 'string' || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(section.id) || ids.has(section.id) ||
+          typeof section.title !== 'string' || typeof section.body !== 'string' ||
+          (section.databaseTable !== undefined && (typeof section.databaseTable !== "string" || !/^[A-Za-z_]\w*$/.test(section.databaseTable))) ||
+          (section.category !== undefined && (typeof section.category !== 'string' || !section.category.trim())) ||
+          !validAnswerType(section)) {
+        throw new Error('項目ID、見出し、本文、カテゴリ、回答の選択肢を確認してください。');
+      }
+      ids.add(section.id);
+    }
+  }
+  if (data.dialogue.sections.some(section => section.importance !== undefined &&
+      (typeof section.importance !== "string" || !Object.hasOwn(dialogueImportanceLabels,section.importance)))) {
+    throw new Error("AI対話の重要度を確認してください。");
+  }
+  const actionIds = new Set(sheets.find(sheet => sheet.id === "actions")?.sections.map(section => section.id));
+  const sections = [...sheets.flatMap(sheet => sheet.sections),...data.dialogue.sections];
+  for (const section of sections) {
+    function hasStep(step) {
+      return typeof step === "string" && /^[0-9]+(?:\.[0-9]+)*$/.test(step) &&
+        [...section.body.matchAll(/^ *([0-9]+(?:\.[0-9]+)+\.?|[0-9]+[.)．）])[ \t]+\S/gm)]
+          .some(match => match[1].replace(/[.)．）]$/,"") === step);
+    }
+    const related = section.relatedSectionIds;
+    if (related !== undefined && (!Array.isArray(related) || new Set(related).size !== related.length ||
+        !related.every(id => id !== section.id && ids.has(id)))) {
+      throw new Error("関連項目の参照先を確認してください。");
+    }
+    const inline = section.relatedSections;
+    if (inline !== undefined && (!Array.isArray(inline) ||
+        !inline.every(ref => ref?.sectionId !== section.id && ids.has(ref?.sectionId) && hasStep(ref.step)))) {
+      throw new Error("手順に表示する関連項目の参照先を確認してください。");
+    }
+    if (section.eventLinkStep !== undefined && (!actionIds.has(section.id) || !hasStep(section.eventLinkStep))) {
+      throw new Error("関連イベントを表示する手順を確認してください。");
+    }
+    const rows = section.relatedTableRows;
+    if (rows !== undefined && (!Array.isArray(rows) || !rows.every(ref => {
+      const destination = sections.find(entry => entry.id === ref?.sectionId);
+      const rowIds = destination?.tableRowIds;
+      const step = ref?.step;
+      return typeof ref?.rowId === "string" && rowIds && Object.hasOwn(rowIds,ref.rowId) &&
+        typeof rowIds[ref.rowId] === "string" && rowIds[ref.rowId].trim() &&
+        (step === undefined || hasStep(step));
+    }))) {
+      throw new Error("関連する表の行の参照先を確認してください。");
+    }
+  }
+  const definitionSections = sheets.find(sheet => sheet.id === "screen-field-definitions")?.sections ?? [];
+  const linkedItems = new Set();
+  for (const event of sheets.find(sheet => sheet.id === "events")?.sections ?? []) {
+    if (event.actionIds !== undefined && (!Array.isArray(event.actionIds) ||
+        new Set(event.actionIds).size !== event.actionIds.length ||
+        !event.actionIds.every(id => actionIds.has(id)))) {
+      throw new Error("イベントのアクション参照先を確認してください。");
+    }
+    if (event.screenItem !== undefined) {
+      const {sectionId,number} = event.screenItem ?? {};
+      const definition = definitionSections.find(section => section.id === sectionId);
+      const key = sectionId + ":" + number;
+      if (!definition || !Number.isSafeInteger(number) || number < 1 || linkedItems.has(key) ||
+          ![...markdownTables(definition.body,0,definition.body.length)].some(({header,rows}) =>
+            header[0]?.text === "項番" && header.some(cell => cell.text === "項目名") &&
+            rows.slice(2).some(row => markdownCells(row.text).cells[0]?.text === String(number)))) {
+        throw new Error("イベントの画面項目の参照先を確認してください。");
+      }
+      linkedItems.add(key);
+    }
+  }
+  return data;
+}
+function openSource(data, filename) {
+  const sameRevision = source?.documentId === data.documentId && source?.revision === data.revision;
+  source = data;
+  const importanceOrder = new Map(Object.keys(dialogueImportanceLabels).map((key,index) => [key,index]));
+  const rank = section => importanceOrder.get(section.importance) ?? importanceOrder.size;
+  const dialogueSections = [...data.dialogue.sections].sort((a,b) => rank(a) - rank(b));
+  sheetViews = [...documentSheets(data),{id:"dialogue",title:"AI対話",sections:dialogueSections}];
+  indexWireframeLinks();
+  indexDatabaseSections();
+  storageKey = 'lens-mock:' + source.documentId + ':v' + source.revision;
+  if (!sameRevision) {
+    tableColumnWidths.clear();
+    loadReviewState();
+  }
+  closeContext();
+  window.getSelection().removeAllRanges();
+  selection = null;
+  clearSectionLink();
+  linkHistorySession = Date.now() + ":" + Math.random();
+  tabView.clear();
+  page = sheetViews[0].id;
+  target = sectionsForPage(page)[0]?.id ?? null;
+  $('comment').value = '';
+  $('feedback').textContent = '';
+  $('sourceFilename').textContent = filename;
+  $('documentLabel').textContent = '第' + source.revision + '版';
+  $('sourceJson').textContent = JSON.stringify(source,null,2);
+  $('sourceJson').hidden = false;
+  $('sourceStatus').textContent = '';
+  $('loadPrompt').hidden = true;
+  $('exportBtn').disabled = false;
+  buildSheetTabs();
+  renderPage();
+  contentPane.scrollTop = 0;
+  $('outlinePane').scrollTop = 0;
+}
+function reportLoadError(message) {
+  $('sourceStatus').textContent = message;
+  $('loadStatus').textContent = message;
+}
+$('sourceBtn').onclick = () => $('sourceDialog').showModal();
+async function loadSource(filename,read,defaultFile = false) {
+  const request = ++loadRequest;
+  try {
+    const data = readSource(await read());
+    let answers = {};
+    const useAnswerFile = defaultFile && location.protocol.startsWith("http");
+    if (useAnswerFile) {
+      const response = await fetch("answers-v" + data.revision + ".json",{cache:"no-store"});
+      if (response.ok) {
+        const saved = await response.json();
+        if (saved.documentId === data.documentId && saved.revision === data.revision &&
+            saved.answers && typeof saved.answers === "object" && !Array.isArray(saved.answers)) answers = saved.answers;
+      } else if (response.status !== 404) throw new Error("回答ファイルを読み込めません。");
+    }
+    if (request !== loadRequest) return;
+    sourceUsesAnswerFile = useAnswerFile;
+    openSource(data,filename);
+    Object.assign(state.answers,answers);
+    for (const id of Object.keys(answers)) delete legacyAnswers[id];
+    renderPage();
+    if ($("sourceDialog").open) $("sourceDialog").close();
+  } catch (error) {
+    if (request === loadRequest) reportLoadError("JSONを開けませんでした。 " + error.message);
+  }
+}
+for (const button of [$("openJson"),$("chooseJson")]) button.onclick = () => $("jsonFile").click();
+$("jsonFile").onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (file) return loadSource(file.name,() => file.text());
+};
+function loadSample() {
+  return loadSource(sampleFilename,async () => {
+    const response = await fetch(sampleFilename,{cache:"no-store"});
+    if (!response.ok) throw new Error("サンプルJSONを確認するか、JSONファイルを選択してください。");
+    return response.text();
+  },true);
+}
+function json() {
+  const feedback = state.comments
+    .filter(comment => feedbackTypes[comment.type] && !comment.resolved)
+    .map(({type,targetId,text,range}) => ({
+      type,targetId,...(range && {quote:range.text,range:{start:range.start,end:range.end}}),text
+    }));
+  return JSON.stringify({documentId:source.documentId,revision:source.revision,feedback,answers:state.answers},null,2);
+}
+$('exportBtn').onclick = () => {
+  $('json').textContent = json();
+  $('exportStatus').textContent = '';
+  $('exportDialog').showModal();
+};
+async function copyText(element,status) {
+  status.textContent = "";
+  const text = element.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const range = document.createRange();
+    const selection = window.getSelection();
+    range.selectNodeContents(element);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const copyExactText = event => {
+      if (!event.clipboardData) return;
+      event.clipboardData.setData("text/plain",text);
+      event.preventDefault();
+    };
+    document.addEventListener("copy",copyExactText);
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch {}
+    finally { document.removeEventListener("copy",copyExactText); }
+    if (copied) selection.removeAllRanges();
+    if (!copied) status.textContent = "選択しました。Ctrl+Cでコピーできます。";
+    return copied;
+  }
+}
+$('copy').onclick = () => copyText($('json'),$('exportStatus'));
+$('copyServerCommand').onclick = () => copyText($('serverCommand'),$('copyServerStatus'));
+$('download').onclick = () => {
+  const url = URL.createObjectURL(new Blob([json()],{type:'application/json'}));
+  const link = node('a','');
+  link.href = url;
+  link.download = 'lens-review.v' + source.revision + '.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('exportStatus').textContent = '';
+};
+applyDisplay();
+updateFeedbackType();
+if (location.protocol !== "file:") {
+  loadSettings();
+  loadSample();
+}
+</script>
+</body>
+</html>

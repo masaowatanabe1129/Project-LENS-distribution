@@ -1,0 +1,5 @@
+# ローカルで展開・利用する LENS
+/Project-LENS/
+/LENS/
+answers-v*.json
+__pycache__/

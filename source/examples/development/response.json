@@ -1,0 +1,156 @@
+{
+  "documentId": "DEV-TUI-FOLDER-TABS",
+  "revision": 1,
+  "sheets": [
+    {
+      "id": "file-explorer-py",
+      "title": "explorer.py",
+      "sections": [
+        {
+          "id": "TREE-OVERVIEW",
+          "title": "NavigationTree｜修正目的・修正概要",
+          "body": "修正目的\nタブを切り替えても、開いていたフォルダーと移動履歴を保てるようにする。\n\n修正概要\nツリーごとに移動履歴と履歴上の現在位置を管理する。"
+        },
+        {
+          "id": "TREE-INIT",
+          "title": "NavigationTree.__init__｜変更",
+          "body": "処理概要\n開始フォルダーを最初の履歴として登録する。\n\n処理対象の範囲\n初期表示と追加タブの両方のツリー。"
+        },
+        {
+          "id": "TREE-NAVIGATE",
+          "title": "NavigationTree.navigate｜変更",
+          "body": "処理概要\n移動先を開けることを確認してから位置を変える。履歴を戻ったあとに別の場所へ移動した場合は、その先の履歴を置き換える。\n\n処理対象の範囲\n呼び出されたツリー1つ。移動先を開けない場合は位置と履歴を保持する。"
+        },
+        {
+          "id": "TAB-OVERVIEW",
+          "title": "FolderTab｜修正目的・修正概要",
+          "body": "修正目的\n開いているフォルダーをタブごとに識別できるようにする。\n\n修正概要\n表示に使うタブ番号を持ち、パス表示とフォルダー一覧をタブ内に置く。"
+        },
+        {
+          "id": "TAB-INIT",
+          "title": "FolderTab.__init__｜追加",
+          "body": "処理概要\nタブ番号と開始位置を受け取り、パス表示と一覧を作る。\n\n処理対象の範囲\n1タブ分の画面。"
+        },
+        {
+          "id": "TAB-LABEL",
+          "title": "FolderTab.label_for｜追加",
+          "body": "処理概要\nタブ番号とフォルダー名からラベルを作る。ドライブのルートではルートの表記を使う。\n\n処理対象の範囲\n作成時とフォルダー移動後のタブ名。"
+        },
+        {
+          "id": "PANE-OVERVIEW",
+          "title": "BrowserPane｜修正目的・修正概要",
+          "body": "修正目的\nメインとミニそれぞれでタブを操作できるようにする。\n\n修正概要\nタブ一覧と次のタブ番号をペインごとに管理する。"
+        },
+        {
+          "id": "PANE-INIT",
+          "title": "BrowserPane.__init__｜追加",
+          "body": "処理概要\n表示名と開始フォルダーを保持し、追加タブの採番を初期化する。\n\n処理対象の範囲\nメインまたはミニの一方。"
+        },
+        {
+          "id": "PANE-COMPOSE",
+          "title": "BrowserPane.compose｜追加",
+          "body": "処理概要\nタブを開くボタンと閉じるボタンを配置し、開始フォルダーのタブを1つ作る。\n\n処理対象の範囲\nペインの初期表示。"
+        },
+        {
+          "id": "PANE-BUTTON",
+          "title": "BrowserPane.on_button_pressed｜追加",
+          "body": "処理概要\n「＋」で現在のフォルダーを新しいタブに開く。「×」で選択中のタブを閉じる。最後の1タブでは閉じるボタンを無効にする。\n\n処理対象の範囲\nボタンが属するペインのタブ。"
+        },
+        {
+          "id": "PANE-ACTIVATE",
+          "title": "BrowserPane.on_tabbed_content_tab_activated｜追加",
+          "body": "処理概要\nタブを切り替えたとき、フォーカスがそのペイン内にあれば切り替え先の一覧に移す。\n\n処理対象の範囲\nフォーカスがあるペインのタブ切り替え。"
+        },
+        {
+          "id": "APP-OVERVIEW",
+          "title": "Explorer｜修正目的・修正概要",
+          "body": "修正目的\n既存のフォーカスやフォルダー移動をタブ付き画面で使えるようにする。\n\n修正概要\nメインとミニをタブ付きの領域として組み込み、移動後の表示を更新する。"
+        },
+        {
+          "id": "APP-FOCUS",
+          "title": "Explorer.action_focus_area｜変更",
+          "body": "処理概要\nメインまたはミニが指定された場合、選択中のタブの一覧へフォーカスを移す。\n\n処理対象の範囲\nペイン切り替えのキー操作とツールバーの操作。"
+        },
+        {
+          "id": "APP-NAVIGATE",
+          "title": "Explorer.navigate｜変更",
+          "body": "処理概要\n移動に成功したら対象タブのパスと見出しを更新する。失敗したらステータス欄で理由を知らせる。\n\n処理対象の範囲\n指定されたツリーから行う移動。"
+        }
+      ]
+    },
+    {
+      "id": "shared-changes",
+      "title": "共通処理",
+      "sections": [
+        {
+          "id": "SHARED-001",
+          "title": "キーボード操作から表示更新まで",
+          "body": "履歴をたどる操作はフォーカス中の一覧に送る。Explorerが処理を調整し、NavigationTreeが状態を更新し、FolderTabが移動後の表示を持つ。BrowserPaneは選択中のタブを管理する。",
+          "relatedSectionIds": [
+            "APP-NAVIGATE",
+            "TREE-NAVIGATE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "existing-impact",
+      "title": "既存への影響",
+      "sections": [
+        {
+          "id": "IMPACT-001",
+          "title": "起動引数とファイル操作への影響",
+          "body": "従来どおり、起動時にメインとミニの開始フォルダーを指定できる。今回の変更は読み取り専用試作の範囲で、ファイルのコピー・移動・削除は行わない。"
+        }
+      ]
+    },
+    {
+      "id": "open-issues",
+      "title": "未決・決定事項",
+      "sections": [
+        {
+          "id": "OPEN-001",
+          "title": "再起動時に復元する範囲",
+          "body": "| 未決事項 | 確認したいこと | 影響する設計 | 決定日 | 決定内容 |\n| --- | --- | --- | --- | --- |\n| 再起動時の復元 | 開いていたタブとフォルダー位置を復元するか。移動履歴も保存するか | 設定の保存形式と起動時の復元処理 | | |"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "title": "その他",
+      "sections": [
+        {
+          "id": "TEST-001",
+          "title": "動作確認",
+          "body": "Python 3.14.11で、両ペインにタブを追加し、別のフォルダーへ移動して戻る・進むを確認した。最後の1タブを閉じられないことも確認した。対象VDIでの操作は未検証。"
+        }
+      ]
+    }
+  ],
+  "dialogue": {
+    "sections": [
+      {
+        "id": "Q-RESTORE",
+        "title": "再起動後にどこまで復元しますか？",
+        "body": "保存対象に含める情報を選んでください。",
+        "category": "設定",
+        "importance": "medium",
+        "answerType": "single",
+        "options": [
+          [
+            "tabs",
+            "開いていたタブとフォルダー位置を復元"
+          ],
+          [
+            "history",
+            "タブ・フォルダー位置・移動履歴を復元"
+          ],
+          [
+            "defer",
+            "今回は復元を見送る"
+          ]
+        ]
+      }
+    ]
+  }
+}
