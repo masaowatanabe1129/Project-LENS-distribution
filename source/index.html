@@ -17,7 +17,7 @@ header{height:48px;background:var(--header,#122638);color:#fff;display:flex;alig
 .export-icon svg{width:28px;height:28px}
 .export-icon text{fill:currentColor;stroke:none;font:700 6px Consolas,monospace}
 .bar{padding:5px 24px 0;background:var(--bg);border-bottom:1px solid var(--line)}
-.sheet-tabs{display:flex;flex-direction:column;gap:4px}
+.sheet-tabs{display:flex;flex-direction:column;gap:4px;width:max-content;min-width:100%}
 .sheet-tabs button{position:relative;min-width:110px;height:34px;border-radius:9px 9px 0 0;border-bottom:0;background:var(--soft);color:var(--muted);padding:4px}
 .sheet-tabs button[aria-selected=true]{background:var(--paper);color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
 .sheet-tabs button[aria-selected=true]::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--paper)}
@@ -25,9 +25,9 @@ header{height:48px;background:var(--header,#122638);color:#fff;display:flex;alig
 @media(max-width:420px){.header-actions{gap:2px}.icon-button{width:36px}.brand{gap:7px;font-size:14px}}
 .bar{display:flex;min-width:0;align-items:flex-end;justify-content:space-between;gap:8px}
 .sheet-navigation{display:flex;flex:1;min-width:0;align-items:flex-end;gap:4px}
-.sheet-viewport{flex:1;min-width:0;overflow:hidden}
-.sheet-row{display:flex;align-items:flex-end;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain}
-.sheet-row::-webkit-scrollbar{display:none}
+.sheet-viewport{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain}
+.sheet-viewport::-webkit-scrollbar{display:none}
+.sheet-row{display:flex;align-items:flex-end;gap:4px}
 .sheet-tabs button{flex:0 0 auto;width:max-content;white-space:nowrap}
 .sheet-tabs button:focus-visible{outline-offset:-4px}
 .sheet-arrow{flex:none;width:28px;height:30px;margin-bottom:4px;padding:0;font-size:22px;line-height:1}
@@ -208,7 +208,6 @@ body[data-theme="dark"]{--syntax-keyword:#d4b9ff;--syntax-string:#ffbd98;--synta
 .flowchart-frame{margin:1em 0;max-width:100%;overflow:auto;overscroll-behavior-inline:contain;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .flowchart-canvas{display:block}
 .wireframe-frame{max-width:680px;margin:1em 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
-.sheet-tabs.two-rows #upperTabs{overflow-x:hidden}
 .sheet-tabs.two-rows button{border-bottom:1px solid var(--line)}
 .sheet-tabs.two-rows button[aria-selected=true]::after{display:none}
 .sheet-row-toggle{display:grid;place-items:center}
@@ -253,14 +252,14 @@ body[data-theme="dark"]{--syntax-keyword:#d4b9ff;--syntax-string:#ffbd98;--synta
 </header>
 <div class="bar">
   <div class="sheet-navigation" id="sheetNavigation">
-    <button class="sheet-arrow" id="tabsBack" aria-label="左のタブを表示" title="左のタブを表示" aria-controls="sheetTabs" hidden>≪</button>
+    <button class="sheet-arrow" id="tabsBack" type="button" aria-label="左のタブを表示" title="左のタブを表示" aria-controls="sheetTabs" hidden>≪</button>
     <div class="sheet-viewport" id="sheetViewport">
       <div class="sheet-tabs" id="sheetTabs" role="tablist" aria-label="表示するページ">
         <div class="sheet-row" id="upperTabs" role="presentation"></div>
         <div class="sheet-row" id="lowerTabs" role="presentation" hidden></div>
       </div>
     </div>
-    <button class="sheet-arrow" id="tabsForward" aria-label="右のタブを表示" title="右のタブを表示" aria-controls="sheetTabs" hidden>≫</button>
+    <button class="sheet-arrow" id="tabsForward" type="button" aria-label="右のタブを表示" title="右のタブを表示" aria-controls="sheetTabs" hidden>≫</button>
     <button class="sheet-arrow sheet-row-toggle" id="toggleTabRows" type="button" aria-label="タブの2段表示" aria-pressed="false" aria-controls="sheetTabs" title="タブの2段表示">
       <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="7" height="4.5" rx="1"/><rect x="11.5" y="4" width="6" height="4.5" rx="1"/><rect x="2.5" y="11.5" width="6" height="4.5" rx="1"/><rect x="10.5" y="11.5" width="7" height="4.5" rx="1"/></svg>
     </button>
@@ -2856,47 +2855,41 @@ const sheetViewport = $("sheetViewport");
 const tabNavigation = $("sheetNavigation");
 const upperTabs = $("upperTabs");
 const lowerTabs = $("lowerTabs");
-function tabScrollArea() {
-  return lowerTabs.hidden ? upperTabs : lowerTabs;
-}
+const tabsBack = $("tabsBack");
+const tabsForward = $("tabsForward");
 function updateTabScroll() {
-  const row = tabScrollArea();
-  const max = Math.max(0,row.scrollWidth - row.clientWidth);
-  $("tabsBack").disabled = row.scrollLeft <= 1;
-  $("tabsForward").disabled = row.scrollLeft >= max - 1;
+  const max = sheetViewport.scrollWidth - sheetViewport.clientWidth;
+  tabsBack.disabled = sheetViewport.scrollLeft <= 1;
+  tabsForward.disabled = sheetViewport.scrollLeft >= max - 1;
 }
 function moveTabViewport(direction) {
-  const row = tabScrollArea();
-  const left = row.scrollLeft;
-  const width = row.clientWidth;
+  const left = sheetViewport.scrollLeft;
+  const width = sheetViewport.clientWidth;
   if (!width) return;
-  const origin = row.getBoundingClientRect().left - left;
-  const tabs = [...row.children].map(tab => {
+  const origin = sheetViewport.getBoundingClientRect().left - left;
+  const tabs = [...sheetTabs.querySelectorAll("[role=tab]")].map(tab => {
     const rect = tab.getBoundingClientRect();
     return {left:rect.left-origin,right:rect.right-origin};
   });
-  const next = direction > 0 ? tabs.find(tab => tab.right > left + width + 1) :
-    tabs.reverse().find(tab => tab.left < left - 1);
+  const next = direction > 0
+    ? tabs.sort((a,b) => a.right-b.right).find(tab => tab.right > left + width + 1)
+    : tabs.sort((a,b) => b.left-a.left).find(tab => tab.left < left - 1);
   const step = Math.max(1,Math.floor(width * .85));
   const aligned = direction > 0 ? next?.left : next && next.right - width;
   const destination = Number.isFinite(aligned) && (aligned-left)*direction > 1 ? aligned : left + direction*step;
-  row.scrollLeft = Math.max(0,Math.min(row.scrollWidth - width,destination));
+  sheetViewport.scrollLeft = Math.max(0,Math.min(sheetViewport.scrollWidth - width,destination));
 }
-$("tabsBack").onclick = () => moveTabViewport(-1);
-$("tabsForward").onclick = () => moveTabViewport(1);
-for (const row of [upperTabs,lowerTabs]) row.addEventListener("scroll",updateTabScroll,{passive:true});
+tabsBack.onclick = () => moveTabViewport(-1);
+tabsForward.onclick = () => moveTabViewport(1);
+sheetViewport.addEventListener("scroll",updateTabScroll,{passive:true});
 function scrollTabsWithWheel(event) {
   if (event.ctrlKey) return;
-  const vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
-  const onFixedRow = !lowerTabs.hidden && upperTabs.contains(event.target);
-  if (!vertical && !onFixedRow) return;
-  const row = tabScrollArea();
-  const max = row.scrollWidth - row.clientWidth;
+  const max = sheetViewport.scrollWidth - sheetViewport.clientWidth;
   if (max <= 0) return;
-  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? row.clientWidth : 1;
-  const distance = vertical ? event.deltaY : event.deltaX;
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? sheetViewport.clientWidth : 1;
+  const distance = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
   if (!distance) return;
-  row.scrollLeft = Math.max(0,Math.min(max,row.scrollLeft + distance*unit));
+  sheetViewport.scrollLeft = Math.max(0,Math.min(max,sheetViewport.scrollLeft + distance*unit));
   event.preventDefault();
 }
 sheetViewport.addEventListener("wheel",scrollTabsWithWheel,{passive:false});
@@ -2909,17 +2902,16 @@ function revealActiveTabOnShrink() {
   if (shrank) revealActiveTab();
 }
 function revealActiveTab() {
-  const row = tabScrollArea();
-  const width = row.clientWidth;
-  if (!width) return;
-  const tab = row.querySelector('[aria-selected="true"]');
+  const tab = sheetTabs.querySelector('[aria-selected="true"]');
   if (!tab) return;
-  const viewport = row.getBoundingClientRect();
+  const width = sheetViewport.clientWidth;
+  if (!width) return;
+  const viewport = sheetViewport.getBoundingClientRect();
   const bounds = tab.getBoundingClientRect();
   if (bounds.left < viewport.left || bounds.width > width && bounds.right > viewport.left + width) {
-    row.scrollLeft += bounds.left - viewport.left;
+    sheetViewport.scrollLeft += bounds.left - viewport.left;
   } else if (bounds.right > viewport.left + width) {
-    row.scrollLeft += bounds.right - viewport.left - width;
+    sheetViewport.scrollLeft += bounds.right - viewport.left - width;
   }
   updateTabScroll();
 }
@@ -2936,8 +2928,16 @@ function tabRowPlan(widths,gap,available,enabled) {
     topSum += widths[split++];
     top = topSum + (split-1)*gap;
   }
-  const bottom = sum - topSum + Math.max(0,widths.length-split-1)*gap;
-  return {split,width:bottom};
+  let bottom = all - gap - top;
+  // Keep filling the first row when both rows fit. Share the overflow when they cannot.
+  while (split < widths.length - 1 && bottom > available) {
+    const next = widths[split] + gap;
+    if (top + next > bottom) break;
+    top += next;
+    bottom -= next;
+    split++;
+  }
+  return {split,width:Math.max(top,bottom)};
 }
 function layoutTabRows() {
   const tabs = [...sheetTabs.querySelectorAll("[role=tab]")];
@@ -2946,22 +2946,23 @@ function layoutTabRows() {
   const controlGap = parseFloat(getComputedStyle(tabNavigation).columnGap) || 0;
   const available = Math.max(0,tabNavigation.clientWidth - $("toggleTabRows").offsetWidth - controlGap);
   let plan = tabRowPlan(widths,gap,available,display.twoRowTabs);
-  const overflow = plan.width > available;
-  $("tabsBack").hidden = $("tabsForward").hidden = !overflow;
+  const overflow = plan.width > available + 1;
+  tabsBack.hidden = tabsForward.hidden = !overflow;
   if (overflow) plan = tabRowPlan(widths,gap,sheetViewport.clientWidth,display.twoRowTabs);
   const twoRows = plan.split < tabs.length;
-  const lastScroll = tabScrollArea().scrollLeft;
   const moved = upperTabs.children.length !== plan.split;
+  const lastScroll = sheetViewport.scrollLeft;
+  const focused = document.activeElement;
   if (moved) {
-    const focused = document.activeElement;
     upperTabs.replaceChildren(...tabs.slice(0,plan.split));
     lowerTabs.replaceChildren(...tabs.slice(plan.split));
-    if (tabs.includes(focused)) focused.focus({preventScroll:true});
   }
   lowerTabs.hidden = !twoRows;
   sheetTabs.classList.toggle("two-rows",twoRows);
-  if (twoRows) upperTabs.scrollLeft = 0;
-  if (moved) tabScrollArea().scrollLeft = lastScroll;
+  if (moved) {
+    sheetViewport.scrollLeft = lastScroll;
+    if (tabs.includes(focused)) focused.focus({preventScroll:true});
+  }
   updateTabScroll();
 }
 function applyTabRows() {
@@ -2992,11 +2993,9 @@ function buildSheetTabs() {
     upperTabs.append(tab);
     tabResize.observe(tab);
   }
-  upperTabs.scrollLeft = 0;
-  lowerTabs.scrollLeft = 0;
+  sheetViewport.scrollLeft = 0;
   applyTabRows();
 }
-updateTabScroll();
 function captureSelection() {
   const current = window.getSelection();
   if (!current.rangeCount || current.isCollapsed) return;
